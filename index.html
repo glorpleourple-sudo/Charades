@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Charades</title>
+<meta name="claude:search" content="A voice-controlled family charades party game for one shared phone. A thick ring reacts to your voice, then becomes a 30-second timer while a player acts out a secret word. Black, white and grey design, 2 to 8 players, similar to party apps like Heads Up.">
+<style>
+:root{--bg:#fff;--ink:#000;--g1:#f0f0f0;--g2:#707070;--g3:#d2d2d2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--ink:#fff;--g1:#161616;--g2:#9a9a9a;--g3:#363636}}
+:root[data-theme="dark"]{--bg:#000;--ink:#fff;--g1:#161616;--g2:#9a9a9a;--g3:#363636}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}
+*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+button,.screen{touch-action:manipulation}
+input{-webkit-user-select:text;user-select:text}
+.screen{display:none;min-height:100%;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;box-sizing:border-box}
+.screen.on{display:flex}
+h1{font-size:clamp(3.4rem,17vw,7rem);margin:0;font-weight:900;letter-spacing:-.04em;line-height:.9}
+h2{margin:0;font-size:1.5rem}
+p{margin:0;color:var(--g2);max-width:30ch;line-height:1.4}
+button{font:inherit;font-weight:800;font-size:1.2rem;padding:16px 26px;border-radius:18px;border:3px solid var(--ink);background:var(--ink);color:var(--bg);min-width:150px;cursor:pointer}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--g2);outline-offset:3px}
+button.ghost{background:transparent;color:var(--ink)}
+#clr{min-width:0;padding:12px 14px;line-height:0;border-radius:50%}
+button:disabled{background:var(--g1);color:var(--g2);border-color:var(--g3);cursor:not-allowed}
+.seg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:420px}
+.seg button{min-width:0;width:54px;padding:12px 0}
+.seg button:not(.sel){background:transparent;color:var(--ink)}
+.stack{display:flex;flex-direction:column;gap:12px;align-items:center}
+label{font-weight:800}
+#cap{font-size:clamp(1.3rem,5vw,2rem);font-weight:800;min-height:2.6em;max-width:22ch;line-height:1.25}
+#stat,#kerr{color:var(--g2);min-height:1.3em;font-size:.95rem;max-width:34ch}
+#prog{color:var(--g2);font-weight:700}
+#ring{width:min(68vw,46vh,340px);overflow:visible}
+#rc{fill:none;stroke:var(--ink);stroke-width:22;transform:rotate(-90deg);transform-origin:120px 120px;transition:stroke-dashoffset .1s linear}
+#rt{font-size:64px;font-weight:900;fill:var(--ink);text-anchor:middle}
+#ring.warn #rc{animation:blink .5s steps(2) infinite;stroke:var(--g2)}
+@keyframes blink{50%{stroke:var(--ink)}}
+#word{font-size:clamp(3rem,17vw,7rem);font-weight:900;text-transform:uppercase;letter-spacing:-.03em;line-height:1;word-break:break-word}
+#board{list-style:none;margin:0;padding:0;width:min(86vw,360px)}
+#board li{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:2px solid var(--g3);font-weight:700;font-size:1.15rem}
+#board li.lead{font-weight:900}
+#ctl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:62px;align-items:center}
+input{font:inherit;font-size:1.2rem;padding:14px;border-radius:14px;border:3px solid var(--ink);background:var(--bg);color:var(--ink);width:min(56vw,220px)}
+@media(prefers-reduced-motion:reduce){#ring.warn #rc{animation:none}}
+
+.screen.on>*:not(#cap):not(#prog){animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.screen.on>:nth-child(2){animation-delay:.05s!important}.screen.on>:nth-child(3){animation-delay:.1s!important}
+.screen.on>:nth-child(4){animation-delay:.15s!important}.screen.on>:nth-child(5){animation-delay:.2s!important}
+.screen.on>:nth-child(n+6){animation-delay:.25s!important}
+.screen.out{animation:out .2s ease both}
+#cap.f,#prog.f{animation:cap .4s ease both}
+#board li{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:scale(.97)}}
+@keyframes cap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+button{transition:transform .12s ease,background .2s,color .2s}
+@media(prefers-reduced-motion:reduce){.screen.on>*,.screen.out,#cap.f,#prog.f,#board li{animation:none!important}}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.screen.on>*:not(#cap):not(#prog){animation:rise .5s cubic-bezier(.2,.8,.2,1) both,float 7s ease-in-out infinite}
+.stack,.seg,#ctl,#ring,#board{animation:rise .5s cubic-bezier(.2,.8,.2,1) both!important}
+#cap.f,#prog.f{animation:cap .4s ease both,float 7s ease-in-out infinite}
+button{animation:float 5s ease-in-out infinite}
+button:nth-child(2n){animation-delay:-1.7s}
+button:nth-child(3n){animation-delay:-3.4s}
+@media(prefers-reduced-motion:reduce){button,#cap.f,#prog.f{animation:none!important}}
+</style>
+</head>
+<body>
+
+<section class="screen" id="keyscr">
+  <h2>Add your ElevenLabs key</h2>
+  <p>It gives the host a real voice. The key stays in this browser only.</p>
+  <div class="stack">
+    <input id="kk" type="password" placeholder="ElevenLabs API key" autocomplete="off" spellcheck="false" style="width:min(80vw,300px)">
+    <input id="kv" placeholder="Voice ID (optional)" autocomplete="off" spellcheck="false" style="width:min(80vw,300px)">
+    <button id="kgo">Continue</button>
+    <button class="ghost" id="kskip">Use device voice instead</button>
+    <div id="kerr"></div>
+  </div>
+</section>
+
+<section class="screen" id="home">
+  <h1>Charades</h1>
+  <p>One phone, everyone in the room. The host talks, you act, the room guesses out loud.</p>
+  <div class="stack">
+    <button id="create">Create match</button>
+    <button disabled>Multiplayer · soon</button>
+    <button class="ghost" id="clr" aria-label="Voice key" title="Voice key"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5 20 3M16 7l3 3M13.5 9.5l2 2"/></svg></button>
+  </div>
+  <p>Turn the sound on. The host speaks.</p>
+</section>
+
+<section class="screen" id="setup">
+  <h2>How many players?</h2>
+  <div class="seg" id="pc"></div>
+  <h2>How many rounds?</h2>
+  <div class="seg" id="rc2"></div>
+  <div class="stack">
+    <button id="go">Start</button>
+    <button class="ghost" id="back">Back</button>
+  </div>
+</section>
+
+<section class="screen" id="game">
+  <div id="prog"></div>
+  <div id="cap"></div>
+  <div id="word" hidden></div>
+  <svg id="ring" viewBox="0 0 240 240" aria-label="Voice ring">
+    <g id="rg"><circle id="rc" cx="120" cy="120" r="70"/></g>
+    <text id="rt" x="120" y="140"></text>
+  </svg>
+  <ul id="board" hidden></ul>
+  <div id="ctl"></div>
+  <div id="stat"></div>
+</section>
+
+<script>
+const CORRECT=5, ACTOR=2, TIME=30, SILENCE=6000;
+const WORDS=("dog|puppy,cat|kitten,elephant,monkey|ape,frog,snake,bird,fish,horse|pony,lion,penguin,kangaroo,butterfly,spider,duck,bear,"+
+"swimming|swim,dancing|dance,sleeping|sleep,brushing teeth|brush teeth,eating|eat,laughing|laugh,crying|cry,jumping|jump,running|run,singing|sing,driving|drive,painting|paint,"+
+"pizza,banana,ice cream,popcorn,spaghetti|pasta,hamburger|burger,cookie,apple,watermelon,corn,"+
+"pirate,superhero,robot,princess,dinosaur,wizard|magician,ghost,mermaid,cowboy,vampire,"+
+"doctor,firefighter|fireman,teacher,chef|cook,farmer,police officer|policeman|cop,dentist,astronaut,pilot,mail carrier|postman,"+
+"soccer|football,basketball,baseball,tennis,golf,bowling,boxing,skiing|ski,surfing|surf,skateboarding|skateboard").split(",").map(s=>s.split("|"));
+
+const $=s=>document.querySelector(s), pick=a=>a[Math.random()*a.length|0], sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let S={n:3,rounds:1}, players=[], actx, an, buf, mode="idle", rec, paused=false, bag=[];
+
+/* ---------- click sound + polish ---------- */
+const CLICK=new Audio("data:audio/mpeg;base64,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Hg0W/3/+j9lH/75f7rvxuKVINmcC+5qOhYRyzQzAXpnPmFBZplCehondS5qQIbLIHaTmdgCUcWIqDmaTjykwYRbzdUxQYBMMLGhJiTxoRgVHG9iCI4HKjDmAJZPxJHBQiGigomFweFwCfZclqLDnTWquZ6HLSJdWSM6ntxG1jymtQ0ROqBosFQE2elTrYsFRjmlpaVdQwj1BU6dESCUKgI0DR0kBWSQNGgq8laeJeluKPtYqAFGCWD8YR4PhgsgRGA8CaYDABpgogqGBkDqLAOCQahj7ngGh6X0YQ4mZhWBOGGiDsaMzhReNbKDFwwGFJlgmQjxo6UNJQ4Gg4lQTMDQdIAIx0YIQMQDppKgYxRhKadLaGVq5pgQAnoyovGgQQiRjYQptF0ORhYYGAzYy7r5wK1psa9Vbm/dVpUVcBRWVBrFQxlKZcqPUvqxuuZyl/9H+rKVWfLKWqOyUcz1KVHL7zK1WlR6MhjZnKhvq03+kvM9WEjWCvWdEtUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVWAAKKsbuhUnAARdNOhYdTBXbNJDRNOXawJorcHbcRvVTLArwYOx1aywq8mjNbdR5ndiU3hSuy4TowVALhLRUOHBRwdBAoG//vUZCMP9jpfnrMmZwBbRJRhJMOmAAABpAAAACAAADSAAAAEyx34AbCwpWVR1kDvxSnuRGAnpfEEJoXi5o49BaJIkjkNJDMH3NghcjXMsPxf3WahpfKtMoUD7kcTy06LqVIvp+VahhpfNzeeXMsXijrbdp/fWzKZMhsXyrRyVi8XzhfTTocRUKiGVE6ElHoUhoNBLPH6a0hpGH3UgEVM/rYZxmLExDISyaSaSZYQgqBxGgmouYJgsHyQXJURCWOl0DakiJISKFCyCeaicaacWYmpIiDAwGYnFsWUz/qygofiyBjf//6hfq4qKPwZFg9ULioqKiotiwuKxUVFv/iooSVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");CLICK.preload="auto";
+let AC=null,clickBuf=null;
+function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
+function loadClick(){
+  if(clickBuf!==null)return;clickBuf=false;
+  try{const bin=atob(CLICK.src.split(",")[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    ctx().decodeAudioData(u.buffer,b=>{clickBuf=b},()=>{clickBuf=null})}catch(e){clickBuf=null}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("button");if(!b||b.disabled)return;
+  const c=ctx();c.resume();loadClick();
+  if(clickBuf){const s=c.createBufferSource(),g=c.createGain();g.gain.value=.7;s.buffer=clickBuf;s.connect(g).connect(c.destination);s.start()}
+  else{try{const a=CLICK.cloneNode();a.volume=.7;a.play().catch(()=>{})}catch(_){}}
+},true);
+loadClick();
+document.addEventListener("pointerdown",e=>{
+  if(!VOICE.u){VOICE.u=1;VOICE.volume=0;VOICE.src=CLICK.src;VOICE.play().then(()=>{VOICE.pause();VOICE.volume=1}).catch(()=>{VOICE.volume=1})}});
+const retrig=new MutationObserver(m=>m.forEach(x=>{const e=x.target;e.classList.remove("f");void e.offsetWidth;e.classList.add("f")}));
+retrig.observe($("#cap"),{childList:true});retrig.observe($("#prog"),{childList:true});
+
+/* ---------- ElevenLabs voice ---------- */
+const VOICE=new Audio(), EL={key:"",voice:"21m00Tcm4TlvDq8ikWAM",cache:new Map(),off:false};
+try{EL.key=localStorage.getItem("el_key")||"";EL.voice=localStorage.getItem("el_voice")||EL.voice}catch(e){}
+async function elAudio(t){
+  if(EL.cache.has(t))return EL.cache.get(t);
+  const r=await fetch("https://api.elevenlabs.io/v1/text-to-speech/"+EL.voice+"?output_format=mp3_44100_64",{method:"POST",
+    headers:{"xi-api-key":EL.key,"Content-Type":"application/json"},body:JSON.stringify({text:t,model_id:"eleven_flash_v2_5"})});
+  if(!r.ok)throw new Error(r.status);
+  const u=URL.createObjectURL(await r.blob());EL.cache.set(t,u);return u;
+}
+$("#kgo").onclick=async()=>{
+  const k=$("#kk").value.trim();if(!k)return;
+  EL.key=k;EL.voice=$("#kv").value.trim()||EL.voice;EL.cache.clear();EL.off=false;
+  $("#kerr").textContent="Checking…";
+  try{
+    VOICE.src=await elAudio("Ready to play!");await VOICE.play();
+    try{localStorage.setItem("el_key",k);localStorage.setItem("el_voice",EL.voice)}catch(e){}
+    $("#kerr").textContent="";go("home");
+  }catch(e){
+    EL.key="";
+    $("#kerr").textContent=e.message==="401"?"ElevenLabs rejected that key.":"Couldn’t reach ElevenLabs ("+e.message+"). Check the key, voice ID and credits. This only works from your hosted copy.";
+  }
+};
+$("#kskip").onclick=()=>{EL.key="";go("home")};
+$("#clr").onclick=()=>{EL.key="";EL.cache.clear();try{localStorage.removeItem("el_key")}catch(e){}$("#kk").value="";$("#kerr").textContent="";go("keyscr")};
+
+/* ---------- screens + setup ---------- */
+async function go(id){
+  const cur=document.querySelector(".screen.on");
+  if(cur&&cur.id!==id){cur.classList.add("out");await sleep(200);cur.classList.remove("out")}
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+}
+function seg(el,vals,key){
+  el.innerHTML="";
+  vals.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className=S[key]===v?"sel":"";
+    b.onclick=()=>{S[key]=v;seg(el,vals,key)};el.append(b)});
+}
+seg($("#pc"),[2,3,4,5,6,7,8],"n"); seg($("#rc2"),[1,2,3],"rounds");
+$("#create").onclick=()=>go("setup");
+$("#back").onclick=()=>go("home");
+$("#go").onclick=startMatch;
+
+/* ---------- ring: reacts to volume, becomes the timer ---------- */
+const C=2*Math.PI*70;
+function setRing(text,frac){
+  $("#rt").textContent=text||"";
+  const c=$("#rc");
+  if(frac==null){c.style.strokeDasharray="none";c.style.strokeDashoffset=0}
+  else{c.style.strokeDasharray=C;c.style.strokeDashoffset=C*(1-frac)}
+}
+let sm=0;
+(function frame(t){
+  requestAnimationFrame(frame);
+  let l=0;
+  if(an){an.getByteTimeDomainData(buf);let s=0;for(const v of buf)s+=((v-128)/128)**2;l=Math.min(1,Math.sqrt(s/buf.length)*4)}
+  sm+=(l-sm)*.25;
+  const sc=mode==="timer"?1:1+sm*.45+Math.sin(t/700)*.015;
+  $("#rg").setAttribute("transform","translate(120 120) scale("+sc+") translate(-120 -120)");
+})(0);
+
+/* ---------- sound ---------- */
+function tone(f,d,type="sine",g=.3,delay=0){
+  if(!actx)return;const o=actx.createOscillator(),a=actx.createGain(),t=actx.currentTime+delay;
+  o.type=type;o.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(a).connect(actx.destination);o.start(t);o.stop(t+d);
+}
+const bell=()=>[0,.8].forEach(d=>{tone(880,1.5,"sine",.3,d);tone(1760,1,"sine",.12,d)});
+const chime=()=>{tone(660,.3);tone(990,.6,"sine",.25,.12)};
+const buzz=()=>tone(110,.5,"sawtooth",.2);
+
+/* ---------- voice in / out ---------- */
+function speak(t){
+  if(EL.key&&!EL.off){
+    $("#cap").textContent=t;
+    return new Promise(async r=>{
+      let d=0;const f=()=>{if(!d){d=1;r()}};
+      try{
+        VOICE.src=await elAudio(t);VOICE.onended=f;VOICE.onerror=f;setTimeout(f,12000);await VOICE.play();
+      }catch(e){EL.off=true;$("#stat").textContent="ElevenLabs didn’t respond, so I’m using the device voice.";deviceSpeak(t).then(f)}
+    });
+  }
+  return deviceSpeak(t);
+}
+function deviceSpeak(t){
+  $("#cap").textContent=t;
+  return new Promise(r=>{
+    if(!window.speechSynthesis)return setTimeout(r,Math.min(3500,700+t.length*45));
+    let d=0;const f=()=>{if(!d){d=1;r()}};
+    const u=new SpeechSynthesisUtterance(t);u.rate=1.02;u.onend=f;u.onerror=f;
+    setTimeout(f,Math.min(9000,1500+t.length*100));speechSynthesis.cancel();speechSynthesis.speak(u);
+  });
+}
+function listen(ms=SILENCE){
+  return new Promise(r=>{
+    if(!SR)return r(null);
+    let done=0,txt=null;rec=new SR();rec.lang="en-US";rec.maxAlternatives=3;
+    const fin=()=>{if(!done){done=1;clearTimeout(tm);try{rec.abort()}catch(e){}r(txt)}};
+    const tm=setTimeout(fin,ms);
+    rec.onresult=e=>{txt=[...e.results[0]].map(a=>a.transcript);fin()};
+    rec.onerror=fin;rec.onend=fin;
+    try{rec.start()}catch(e){fin()}
+  });
+}
+function choose(opts){
+  return new Promise(r=>{
+    const c=$("#ctl");c.innerHTML="";
+    opts.forEach(([label,val,cls])=>{
+      const b=document.createElement("button");b.textContent=label;b.className=cls||"";
+      b.onclick=()=>{c.innerHTML="";try{rec&&rec.abort()}catch(e){}r(val)};c.append(b);
+    });
+  });
+}
+async function hear(opts,ms){            // voice or button, whichever comes first
+  const r=await Promise.race([choose(opts).then(v=>({v})),listen(ms).then(t=>({t}))]);
+  if(r.t)$("#ctl").innerHTML="";
+  return r;
+}
+function typed(){
+  return new Promise(r=>{
+    const c=$("#ctl");
+    c.innerHTML='<input id="ti" maxlength="16" placeholder="Type a name" autocomplete="off"><button id="tb">OK</button>';
+    const f=()=>{const v=$("#ti").value.trim();if(v){c.innerHTML="";r(v)}};
+    $("#tb").onclick=f;$("#ti").onkeydown=e=>{if(e.key==="Enter")f()};$("#ti").focus();
+  });
+}
+const clean=s=>s.replace(/^(my name is|i am|i['’]m|it['’]s|this is)\s+/i,"").replace(/[^\p{L}\s'-]/gu,"").trim()
+  .split(/\s+/).slice(0,2).join(" ").replace(/\b\p{L}/gu,c=>c.toUpperCase());
+
+/* ---------- guess matching ---------- */
+const norm=s=>s.toLowerCase().replace(/[^a-z\s]/g," ").replace(/\b(is it|it is|its|it s|are you|you are|i think|maybe|like|um|uh|a|an|the)\b/g," ").replace(/\s+/g," ").trim();
+const sing=s=>s.replace(/(es|s)$/,"");
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function isMatch(heard,answers){
+  return heard.some(h=>{
+    const x=norm(h);if(!x)return false;
+    return answers.some(a=>{
+      const y=norm(a);
+      return x===y||sing(x)===sing(y)||(" "+x+" ").includes(" "+y+" ")||
+        x.split(" ").some(w=>w===y||sing(w)===sing(y)||(y.length>=5&&w.length>=5&&lev(w,y)<=1))||
+        (y.length>=5&&lev(x,y)<=1);
+    });
+  });
+}
+function nextWord(){if(!bag.length)bag=[...WORDS].sort(()=>Math.random()-.5);return bag.pop()}
+
+/* ---------- lines ---------- */
+const WELCOME=["Okay, welcome","Nice, welcome","Greetings","Hey there","Awesome, welcome"];
+const L={
+  hand:p=>pick([`Hand the device to ${p}.`,`${p}, you’re up! Take the device.`,`Pass the device to ${p}.`]),
+  ok:()=>pick([`Correct! ${CORRECT} points!`,`Yes! You got it! ${CORRECT} points!`,`That’s right! ${CORRECT} points!`]),
+  no:()=>pick(["Incorrect. Zero points.","Nope! Zero points.","Not quite. Zero points."])
+};
+function show(ring,word,board){$("#ring").hidden=!ring;$("#word").hidden=!word;$("#board").hidden=!board}
+function board(lead){
+  const s=[...players].sort((a,b)=>b.score-a.score),top=s[0].score;
+  $("#board").innerHTML=s.map((p,i)=>`<li style="--i:${i}" class="${p.score===top&&top>0?"lead":""}"><span>${p.name}</span><span>${p.score}</span></li>`).join("");
+}
+
+/* ---------- match flow ---------- */
+async function startMatch(){
+  actx=ctx();actx.resume();
+  go("game");show(1,0,0);mode="idle";setRing("");$("#prog").textContent="";$("#stat").textContent="";$("#ctl").innerHTML="";
+  speak("I need your microphone to hear you. Please tap allow.");
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    an=actx.createAnalyser();an.fftSize=512;buf=new Uint8Array(512);actx.createMediaStreamSource(st).connect(an);
+  }catch(e){an=null;$("#stat").textContent="Microphone is off, so the ring stays calm. You can still type names and use the buttons."}
+  if(!SR||!an)$("#stat").textContent="Voice isn’t available here, so play with the screen: read the host’s words, type names and tap Correct or Wrong.";
+  await sleep(1200);
+  players=[];
+  for(let i=0;i<S.n;i++){
+    const prompt=i===0?"Who’s player 1?":i===S.n-1?"Last person?":"Who’s next?";
+    let name=null,fails=SR?0:2;
+    if(i===0)await speak(prompt);
+    while(!name){
+      if(fails>=2){name=await typed();break}
+      const r=await hear([["Type instead","t","ghost"]],SILENCE);
+      if(r.v==="t"){name=await typed();break}
+      name=r.t&&clean(r.t[0])||null;
+      if(!name){fails++;await speak("I didn’t catch that, say your name again.")}
+    }
+    players.push({id:i,name,score:0});
+    const w=pick(WELCOME);
+    if(i<S.n-1)await speak(`${w}, ${name}. ${i+1===S.n-1?"Last person?":"Who’s next?"}`);
+    else await speak(`${w}, ${name}. We’ll start the game now.`);
+  }
+  let again;
+  do{again=await charades()}while(again==="again");
+  go("home");
+}
+
+async function charades(){
+  players.forEach(p=>p.score=0);bag=[];
+  await speak("Let’s play charades!");
+  for(const n of [3,2,1]){setRing(n);await sleep(800)}
+  setRing("");
+  const total=S.rounds*players.length;
+  for(let t=0;t<total;t++){
+    const ai=t%players.length,a=players[ai];
+    const guessers=players.slice(ai+1).concat(players.slice(0,ai)),w=nextWord(),ans=w;
+    $("#prog").textContent=`Turn ${t+1} of ${total}`;
+    $("#stat").textContent="Everyone else, look away.";
+    show(1,0,0);mode="idle";setRing("");
+    speak(L.hand(a.name));
+    await choose([["Continue"]]);
+    $("#stat").textContent="";$("#cap").textContent=`${a.name}, memorize it.`;
+    $("#word").textContent=w[0];show(0,1,0);
+    await choose([["OK"]]);
+    show(1,0,0);$("#cap").textContent="Act it out. No talking!";
+    await runTimer();
+    bell();mode="idle";setRing("");$("#ring").classList.remove("warn");
+    let winner=null;
+    for(const g of guessers){
+      await speak(`${g.name}, guess ${a.name}’s word.`);
+      let tries=0,res=null;
+      while(tries<2&&res===null){
+        $("#stat").textContent="Listening… or tap a button if the app misses it.";
+        const r=await hear([["Correct","c"],["Wrong","w","ghost"]],SILENCE);
+        $("#stat").textContent="";
+        if(r.v)res=r.v==="c";
+        else if(r.t)res=isMatch(r.t,ans);
+        else{tries++;if(tries<2)await speak("I didn’t hear a guess. Try again.")}
+      }
+      if(res){winner=g;chime();g.score+=CORRECT;a.score+=ACTOR;await speak(L.ok());break}
+      buzz();await speak(L.no());
+    }
+    $("#word").textContent=w[0];board();show(0,1,1);
+    $("#cap").textContent=winner?`${winner.name} got it! ${a.name} earns ${ACTOR}.`:`Nobody got it! The word was ${w[0]}.`;
+    if(!winner)await speak($("#cap").textContent);
+    await choose([[t===total-1?"See results":"Next turn"]]);
+  }
+  show(0,0,1);board();$("#prog").textContent="Final scores";
+  const top=Math.max(...players.map(p=>p.score)),ws=players.filter(p=>p.score===top).map(p=>p.name);
+  const msg=ws.length>1?`It’s a tie between ${ws.slice(0,-1).join(", ")} and ${ws[ws.length-1]}!`:`${ws[0]} wins with ${top} points!`;
+  speak(msg);
+  return choose([["Play again","again"],["Home","home","ghost"]]);
+}
+
+function runTimer(){
+  return new Promise(r=>{
+    mode="timer";paused=false;let rem=TIME,last=performance.now();
+    const draw=()=>{setRing(Math.ceil(rem),rem/TIME);$("#ring").classList.toggle("warn",rem<=5&&rem>0)};
+    draw();
+    const c=$("#ctl");c.innerHTML="";
+    const b=document.createElement("button");b.className="ghost";b.textContent="Pause";
+    b.onclick=()=>{paused=!paused;b.textContent=paused?"Resume":"Pause"};c.append(b);
+    const iv=setInterval(()=>{
+      const now=performance.now();if(!paused)rem-=(now-last)/1000;last=now;
+      if(rem<=0){rem=0;clearInterval(iv);c.innerHTML="";draw();r()}else draw();
+    },100);
+  });
+}
+document.getElementById(EL.key?"home":"keyscr").classList.add("on");
+</script>
+</body>
+</html>
