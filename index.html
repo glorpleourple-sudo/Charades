@@ -230,11 +230,16 @@ div.gcard svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:
 .buzzer i{font-style:normal;font-size:4.6rem;line-height:1}
 @keyframes press{0%,70%,100%{transform:none;box-shadow:0 14px 0 #6d001c,0 20px 24px rgba(0,0,0,.45)}80%{transform:translateY(10px);box-shadow:0 4px 0 #6d001c,0 8px 12px rgba(0,0,0,.45)}}
 @media(prefers-reduced-motion:reduce){.bulbs,.buzzer{animation:none}}
-.idc{position:fixed;left:35%;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;width:150px;height:94px;margin-left:-75px;pointer-events:none;box-sizing:border-box;border-radius:12px;background:#fffdf5;color:#1c1c28;border:2px solid #1c1c28;box-shadow:0 10px 20px rgba(0,0,0,.35);overflow:hidden;text-align:left}
-.idc b{display:block;padding:3px 10px;font-size:.7rem;background:var(--tag);color:var(--tagink)}
-.idc i{position:absolute;left:10px;top:34px;width:34px;height:44px;border-radius:6px;background:radial-gradient(circle at 50% 32%,var(--tag) 9px,transparent 10px),radial-gradient(ellipse at 50% 100%,var(--tag) 16px,transparent 17px),#e8e6dc}
-.idc span{position:absolute;left:52px;right:8px;top:42px;font:900 1.15rem/1.15 ui-rounded,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.idc.ch{--tag:#1c1c28;--tagink:#fff}.idc.sp{--tag:#18b978;--tagink:#05301c}.idc.tv{--tag:#8b3dff;--tagink:#fff}
+#idlist{position:fixed;left:max(6px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.idc{width:118px;height:min(56px,calc((100vh - 90px)/8));display:flex;align-items:center;gap:5px;padding:0 4px;box-sizing:border-box;border-radius:12px;background:linear-gradient(135deg,#fff,#f1eee4);color:#1c1c28;border-left:7px solid var(--tag);box-shadow:0 5px 12px rgba(0,0,0,.32);text-align:left;font-family:ui-rounded,system-ui,sans-serif}
+.idc i{flex:none;width:24px;height:24px;max-height:80%;border-radius:50%;display:grid;place-items:center;background:var(--tag);color:var(--tagink);font:900 1rem/1 ui-rounded,system-ui,sans-serif;font-style:normal}
+.idc span{min-width:0;display:flex;flex-direction:column}
+.idc b{font-size:.9rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idc small{font-size:.62rem;font-weight:700;opacity:.55}
+.idc.ch{--tag:#1c1c28;--tagink:#fff}.idc.sp{--tag:#0f8a5b;--tagink:#fff}.idc.tv{--tag:#8b3dff;--tagink:#fff}
+#tv p,#tvsetup p{color:#fff;opacity:1}
+body.hasids #game,body.hasids #spell,body.hasids #tv{padding-left:130px;box-sizing:border-box}
+body.hasids #spwords,body.hasids #tvctl,body.hasids #spwords{max-width:100%}
 </style>
 <body>
 
@@ -308,7 +313,7 @@ div.gcard svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:
 
 <section class="screen" id="tvsetup">
   <h1>Trivia</h1>
-  <p>Tap your name to buzz in, then say the answer. Right answers win $100, wrong ones cost $50.</p>
+  <p>The host asks each player in turn. Right answers win $100, wrong ones cost $50.</p>
   <h2>How many players?</h2><div class="seg" id="tvpc"></div>
   <h2>How many questions?</h2><div class="seg" id="tvqc"></div>
   <button id="tvgo">Start</button><button id="tvback">Games</button>
@@ -628,7 +633,7 @@ function flipPage(src,rectEl,dir,beforeStart){
     });
   });
 }
-async function go(id,turn){
+async function go(id,turn){if(!["game","spell","tv"].includes(id))idsClear();
   const cur=document.querySelector(".screen.on"),nxt=document.getElementById(id);
   if(turn&&cur&&nxt&&cur!==nxt&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
     if(turning)return;turning=true;
@@ -850,7 +855,7 @@ $("#tohub").onclick=()=>go("hub","prev");
 /* ---------- category wheel + roster ---------- */
 let CAT=0;
 const PASS=t=>t.some(x=>/\bpass(ed|ing)?\b/i.test(x));
-function addRoster(name){idCard(name,"ch",$("#roster").children.length);const li=document.createElement("li");li.textContent=name;$("#roster").append(li)}
+function addRoster(name){const li=document.createElement("li");li.textContent=name;$("#roster").append(li)}
 function buildWheel(){
   const n=CATS.length,st=360/n;
   let h='<defs><filter id="chalk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs><g id="wrot"><g filter="url(#chalk)" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><circle r="100"/><circle r="12"/>';
@@ -905,7 +910,7 @@ async function startMatch(){
     if(i<S.n-1)await speak(`${w}, ${name}. ${i+1===S.n-1?"Last person?":"Who’s next?"}`);
     else await speak(`${w}, ${name}. We’ll start the game now.`);
   }
-  idsClear(2600);let again;
+  let again;
   do{again=await charades()}while(again==="again");
   go("hub");
 }
@@ -1003,7 +1008,7 @@ const spAsk=label=>new Promise(r=>{
   [[label,true],["Quit",false]].forEach(([t,v])=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{c.innerHTML="";v?r():spQuit()};c.append(b)});
 });
 const spQuitOnly=()=>{const c=$("#spctl");c.innerHTML="";const b=document.createElement("button");b.textContent="Quit";b.onclick=spQuit;c.append(b)};
-function spQuit(){idsClear(0);SP.run++;try{rec&&rec.abort();speechSynthesis.cancel();VOICE.pause()}catch(e){}go("hub")}
+function spQuit(){SP.run++;try{rec&&rec.abort();speechSynthesis.cancel();VOICE.pause()}catch(e){}go("hub")}
 function spRing(f,t){$("#spring").style.setProperty("--f",f);$("#sptime").textContent=t}
 (function pulse(){requestAnimationFrame(pulse);$("#sporb").style.setProperty("--v",an?sm.toFixed(2):0)})();
 const SKIP=new Set("and the um uh umm like okay yeah yes not for but that this what with wait".split(" "));
@@ -1044,9 +1049,9 @@ async function spStart(){
       name=t&&clean(t[0])||null;
       if(!name)await spSay("Say your name again.");
     }
-    list.push({name,score:0});idCard(name,"sp",i);const c=document.createElement("span");c.textContent=name;$("#sproster").append(c);
+    list.push({name,score:0});const c=document.createElement("span");c.textContent=name;$("#sproster").append(c);
   }
-  idsClear(2600);const used=new Set();let letters=[];
+  const used=new Set();let letters=[];
   for(let round=0;round<SP.rounds;round++){
     spRing(1,"");$("#spwho").textContent="Round "+(round+1);$("#spletter").textContent="";$("#spwords").textContent="";
     await spSay(["Round one. Any word with your letter counts.","Twist! Big words only. Five letters or more, worth double.","Final twist! One vowel is banned. Words are worth triple."][round]);
@@ -1122,7 +1127,7 @@ function tvSeg(el,vals,key){
 }
 tvSeg($("#tvpc"),[2,3,4,5,6,7,8],"n");tvSeg($("#tvqc"),[5,10,15],"q");
 const tvSay=t=>{$("#tvmsg").textContent=t;return speak(t)};
-function tvQuit(){idsClear(0);SP.run++;try{rec&&rec.abort();speechSynthesis.cancel();VOICE.pause()}catch(e){}go("hub")}
+function tvQuit(){SP.run++;try{rec&&rec.abort();speechSynthesis.cancel();VOICE.pause()}catch(e){}go("hub")}
 /* shows buttons plus Quit, resolves with the tapped value */
 const tvAsk=opts=>new Promise(r=>{
   const c=$("#tvctl");c.innerHTML="";
@@ -1151,25 +1156,26 @@ async function tvStart(){
     }
     list.push({name,score:0});idCard(name,"tv",i);tvScores(list);
   }
-  idsClear(2600);for(let n=0;n<TV.q;n++){
+  for(let n=0;n<TV.q;n++){
     if(!TV.bag.length)TV.bag=[...TQ].sort(()=>Math.random()-.5);
-    const item=TV.bag.pop();let left=[...list],won=null;
+    const item=TV.bag.pop();let won=null,skip=false,silent=0;
     $("#tvorb").textContent=n+1;$("#tvq").textContent=item.q;$("#tvmsg").textContent="";tvAsk([]);
     await speak(item.q);if(!live())return;
-    while(left.length&&!won){
-      $("#tvmsg").textContent="Buzz in!";
-      const who=await tvAsk([...left.map(p=>[p.name,p]),["No idea",null,"alt"]]);if(!live())return;
-      if(!who)break;
-      tvAsk([]);await tvSay(who.name+"?");if(!live())return;
+    /* ask each player in turn until someone is right */
+    for(let turn=n;!won&&!skip&&silent<list.length;turn++){
+      const who=list[turn%list.length];
+      tvAsk([["Skip question",1,"alt"]]).then(()=>{skip=true;try{rec&&rec.abort()}catch(e){}});
+      await tvSay(who.name+"?");if(!live())return;if(skip)break;
       $("#tvmsg").textContent="Listening, "+who.name+"…";
-      const heard=await listen(SILENCE);if(!live())return;
-      let ok=!!heard&&isMatch(heard,item.a);
-      if(!ok){
-        buzz();$("#tvmsg").textContent=heard?"I heard “"+heard[0]+"”.":"I didn’t hear an answer.";
-        ok=await tvAsk([["It’s wrong",false],["I was right",true,"alt"]]);if(!live())return;
+      const heard=await listen(SILENCE);if(!live())return;if(skip)break;
+      if(!heard||PASS(heard)){silent++;await tvSay("Pass.")}
+      else{
+        silent=0;
+        if(isMatch(heard,item.a)){won=who;who.score+=100;chime()}
+        else{who.score-=50;buzz();await tvSay("Nope.")}
+        tvScores(list);
       }
-      if(ok){won=who;who.score+=100;chime()}else{who.score-=50;left=left.filter(p=>p!==who)}
-      tvScores(list);
+      if(!live())return;
     }
     tvAsk([]);await tvSay(won?"Correct, "+won.name+"! You win $100.":"The answer was "+item.a[0]+".");if(!live())return;
     await tvAsk([[n===TV.q-1?"See results":"Next question",1]]);if(!live())return;
@@ -1182,16 +1188,19 @@ async function tvStart(){
 $("#g-trivia").onclick=()=>go("tvsetup");
 $("#tvback").onclick=()=>go("hub");
 $("#tvgo").onclick=tvStart;
-/* name ID cards: drop in, pause, then settle bottom left of centre */
+/* name ID cards: drop in big, then slide into a list on the left */
 function idCard(name,kind,i){
+  if(!i)idsClear();
+  let box=$("#idlist");if(!box){box=document.createElement("div");box.id="idlist";document.body.append(box)}
   const c=document.createElement("div");c.className="idc "+kind;
-  c.innerHTML="<b>Player "+(i+1)+"</b><i></i><span></span>";c.querySelector("span").textContent=name;document.body.append(c);
-  const end=`translate(${(i-2)*14}px,0) rotate(${(i-2)*4}deg)`;c.style.transform=end;
+  c.innerHTML="<i></i><span><b></b><small>Player "+(i+1)+"</small></span>";
+  c.querySelector("i").textContent=name.charAt(0);c.querySelector("b").textContent=name;
+  box.append(c);document.body.classList.add("hasids");
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  const mid=`translate(15vw,${-innerHeight*.45}px) scale(1.5)`;
-  c.animate([{transform:`translate(15vw,${-innerHeight}px) rotate(-18deg) scale(1.5)`},{transform:mid,offset:.35},{transform:mid,offset:.65},{transform:end}],{duration:1800,easing:"ease-in-out"});
+  const r=c.getBoundingClientRect(),mid=`translate(${innerWidth/2-r.left-r.width/2}px,${innerHeight*.5-r.top-r.height/2}px) scale(2)`;
+  c.animate([{transform:`translate(${innerWidth/2-r.left-r.width/2}px,${-r.top-160}px) rotate(-14deg) scale(2)`},{transform:mid,offset:.35},{transform:mid,offset:.65},{transform:"none"}],{duration:1800,easing:"ease-in-out"});
 }
-function idsClear(wait){const old=[...document.querySelectorAll(".idc")];setTimeout(()=>old.forEach(c=>c.remove()),wait)}
+function idsClear(){const b=$("#idlist");b&&b.replaceChildren();document.body.classList.remove("hasids")}
 /* floating number blocks on the Spelling Race card */
 [["8%","7%",42,"#ff4fa3","A"],["42%","5%",32,"#f5b400","B"],["72%","11%",38,"#2f7cf6","C"],["6%","72%",36,"#ff8a3d","D"],["40%","82%",32,"#e0393e","E"],["69%","72%",44,"#8b3dff","F"],["43%","21%",26,"#0e9f9a","G"]].forEach(([x,y,z,c,n],i)=>{
   const box=document.createElement("i");box.className="nbox";box.setAttribute("aria-hidden","true");
