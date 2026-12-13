@@ -193,11 +193,12 @@ input{background:linear-gradient(var(--bg),var(--bg)) center/calc(100% - 4px) ca
 #lq.long{font-size:1.5rem}
 #lctl{display:flex;gap:12px;justify-content:center;min-height:60px}
 #lscore{align-self:stretch;width:auto;padding-left:6px}
-#lscore .lrow{grid-template-columns:170px 1fr 30px;opacity:1}
+#lscore .lrow{display:flex;gap:8px;opacity:1}
 .chalkname{position:relative;height:28px}
-.chalkname canvas{width:170px;height:28px;display:block}
+.chalkname canvas{height:28px;display:block}
 .chalkname em{position:absolute;left:0;top:0;width:9px;height:26px;border-radius:3px;background:linear-gradient(90deg,#fff,#cfcfc6);transform-origin:50% 100%;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2;box-shadow:1px 2px 4px rgba(0,0,0,.5)}
 .chalkname u{position:absolute;left:0;top:0;width:22px;height:14px;border-radius:3px;background:linear-gradient(#c99a5b 55%,#55504a 55%);box-shadow:1px 2px 4px rgba(0,0,0,.5);opacity:0;pointer-events:none;z-index:3}
+#lscore .lrow>div{flex:1}
 </style>
 </head>
 <style>
@@ -1223,8 +1224,9 @@ $("#spgo").onclick=spStart;
   /* chalk handwriting: each letter is strokes of x,y points on a 4 by 6 grid */
   const PEN={A:"062046,1333",B:"00063645340333423100 00",C:"4130100105163645",D:"00062645412000",E:"40000646,0333",F:"400006,0333",G:"41301001051636454323",H:"0006,4046,0343",I:"1030,2026,1636",J:"4045361605",K:"0006,400346",L:"000646",M:"0600234046",N:"06004640",O:"100105163645413010",P:"06003041423303",Q:"100105163645413010,2446",R:"06003041423303,2346",S:"413010010213334445361605",T:"0040,2026",U:"000516364540",V:"002640",W:"0016233640",X:"0046,4006",Y:"002340,2326",Z:"00400646",0:"100105163645413010",1:"112026,1636",2:"01103041420646",3:"0110304142331333444536 1605",4:"36300444",5:"400003334445361605",6:"3010010516364544331304",7:"004016",8:"13020110304142331304051636454433",9:"4233130201103041453616"};
   const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  function chalkName(name,W=170){
+  function chalkName(name,W){
     const txt=name.normalize("NFD").toUpperCase().replace(/[^A-Z0-9 ]/g,"").slice(0,10),u=3.2,adv=16,H=28;
+    W=W||Math.max(1,txt.length)*16+2;
     const box=document.createElement("span"),cv=document.createElement("canvas"),stick=document.createElement("em"),d=devicePixelRatio||1;
     box.className="chalkname";box.setAttribute("aria-label",name);box.setAttribute("role","img");
     const rub=document.createElement("u");cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";box.style.width=W+"px";box.append(cv,stick,rub);
@@ -1310,12 +1312,12 @@ $("#spgo").onclick=spStart;
       names.push(name||"Player "+(i+1));
       const made=chalkName(names[i]);chalk.push(made.box);
       const row=document.createElement("div");row.className="lrow now";const zero=chalkName("0",30);marks.push(zero);
-      row.append(made.box,document.createElement("div"),zero.box);score.append(row);
+      row.append(made.box,zero.box);score.append(row);
       who_.textContent="";msg.textContent="";await made.write();if(!live())return;
       await zero.write();if(!live())return;
     }
     const pts=Array(n).fill(0);
-    const board=now=>{score.innerHTML="";names.forEach((p,i)=>{const d=document.createElement("div");d.className="lrow"+(i===now?" now":"");d.innerHTML="<div><i></i></div>";d.prepend(chalk[i]);d.append(marks[i].box);d.children[1].firstChild.style.setProperty("--p",pts[i]/C.rounds);score.append(d)})};
+    const board=now=>{score.innerHTML="";names.forEach((p,i)=>{const d=document.createElement("div");d.className="lrow"+(i===now?" now":"");d.innerHTML="<div><i></i></div>";d.prepend(chalk[i],marks[i].box);d.children[1].firstChild.style.setProperty("--p",pts[i]/C.rounds);score.append(d)})};
     board();
     for(let k=0;k<n*C.rounds;k++){
       const who=k%n,x=question(Math.floor(k/n));
