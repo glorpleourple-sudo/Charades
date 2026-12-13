@@ -199,6 +199,14 @@ input{background:linear-gradient(var(--bg),var(--bg)) center/calc(100% - 4px) ca
 .chalkname em{position:absolute;left:0;top:0;width:9px;height:26px;border-radius:3px;background:linear-gradient(90deg,#fff,#cfcfc6);transform-origin:50% 100%;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2;box-shadow:1px 2px 4px rgba(0,0,0,.5)}
 .chalkname u{position:absolute;left:0;top:0;width:22px;height:14px;border-radius:3px;background:linear-gradient(#c99a5b 55%,#55504a 55%);box-shadow:1px 2px 4px rgba(0,0,0,.5);opacity:0;pointer-events:none;z-index:3}
 #lscore .lrow>div{flex:1}
+#ldiff{font-size:1.15rem;color:#ffe680;opacity:.85}
+#lvote{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(94vw,520px)}
+#lesson #lvote>button{min-width:0;min-height:112px;padding:12px 4px;border:3px solid #f4f4ee;border-radius:14px 10px 16px 9px;background:rgba(255,255,255,.04);color:#f4f4ee;font-family:"Nice Chalk",ui-rounded,system-ui,sans-serif;font-weight:400;font-size:clamp(1.3rem,6vw,2rem);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;animation:none;filter:url(#lrough);transition:transform .2s,background .2s,color .2s,border-color .2s}
+#lesson #lvote>button::before{display:none}
+#lvote i{font-style:normal;font-size:1.2rem;letter-spacing:.2em;min-height:1.2em}
+#lesson #lvote>button.on{border-color:#ffe680;color:#ffe680;background:rgba(255,230,128,.12);transform:scale(1.06)}
+#lesson #lvote>button.pop{animation:lpop .5s ease}
+@keyframes lpop{40%{transform:scale(1.16) rotate(-2deg)}}
 </style>
 </head>
 <style>
@@ -366,6 +374,8 @@ div.gcard.g-more{cursor:default;background:linear-gradient(145deg,#8b3dff,#e035c
 <section class="screen" id="lesson">
   <div id="lscore"></div>
   <div id="lwho"></div>
+  <div id="ldiff" hidden></div>
+  <div id="lvote" hidden><button type="button"><b>Easy</b><i></i></button><button type="button"><b>Medium</b><i></i></button><button type="button"><b>Hard</b><i></i></button></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lrough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
   <div id="lq" aria-live="polite"></div>
   <div id="lring"></div>
@@ -1270,17 +1280,31 @@ $("#spgo").onclick=spStart;
   }
   pickers($("#lpick"),[1,2,3,4,5,6],"n");pickers($("#lrounds"),[1,3,5],"rounds");
   const rnd=(a,z)=>a+Math.floor(Math.random()*(z-a+1));
-  const FACTS=[["What colour is the sky on a clear day?","blue"],["How many legs does a spider have?","8"],["What planet do we live on?","earth"],["How many days are in a week?","7"],["What do bees make?","honey"],["What is frozen water called?","ice"],["How many months are in a year?","12"],["What is the opposite of hot?","cold"],["What animal says moo?","cow"],["How many sides does a triangle have?","3"],["What do caterpillars turn into?","butterfly|butterflies"],["Which is the biggest ocean?","pacific"],["What planet is known as the red planet?","mars"],["What is the biggest planet?","jupiter"],["Which planet has big famous rings?","saturn"],["What star lights up our day?","sun"],["What goes around the Earth and shines at night?","moon"],["What is the largest animal in the world?","blue whale|whale"],["What is the tallest animal?","giraffe"],["What animal is the king of the jungle?","lion"],["What is a baby dog called?","puppy"],["What is a baby cat called?","kitten"],["What animal has a trunk?","elephant"],["What animal says ribbit?","frog"],["How many legs does an insect have?","6"],["How many arms does an octopus have?","8"],["What black and white bear eats bamboo?","panda"],["How many letters are in the English alphabet?","26"],["How many colours are in a rainbow?","7"],["What colour do you get when you mix blue and yellow?","green"],["What colour do you get when you mix red and yellow?","orange"],["What colour do you get when you mix red and white?","pink"],["How many sides does a square have?","4"],["How many sides does a hexagon have?","6"],["How many hours are in a day?","24"],["How many minutes are in an hour?","60"],["How many seconds are in a minute?","60"],["How many days are in a leap year?","366"],["What season comes after winter?","spring"],["What day comes after Friday?","saturday"],["What month comes after June?","july"],["What do plants need from the sky to grow, besides rain?","sunlight|sun|light"],["What gas do people need to breathe?","oxygen"],["What part of your body pumps blood?","heart"],["What do you use to smell?","nose"],["What is the capital of France?","paris"],["What is the capital of Japan?","tokyo"],["In which country are the famous pyramids of Giza?","egypt"],["What is the opposite of up?","down"],["What is the opposite of fast?","slow"]];
-  let facts=[];
-  function question(i){
-    if(Math.random()<.5){if(!facts.length)facts=[...FACTS].sort(()=>Math.random()-.5);const [t,a]=facts.pop();return{show:t,say:t,ans:a.split("|")}}
-    const op=rnd(0,2);let a=rnd(2,12),b=rnd(2,op===2?9:12);if(op===1&&b>a)[a,b]=[b,a];
-    return{show:a+" "+["+","−","×"][op]+" "+b+" =",say:"What is "+a+[" plus "," minus "," times "][op]+b+"?",ans:[String([a+b,a-b,a*b][op])]};
+  const EASY=[["What colour is the sky on a clear day?","blue"],["How many legs does a spider have?","8"],["What planet do we live on?","earth"],["How many days are in a week?","7"],["What do bees make?","honey"],["What is frozen water called?","ice"],["How many months are in a year?","12"],["What is the opposite of hot?","cold"],["What animal says moo?","cow"],["How many sides does a triangle have?","3"],["What do caterpillars turn into?","butterfly|butterflies"],["Which is the biggest ocean?","pacific"],["What planet is known as the red planet?","mars"],["What is the biggest planet?","jupiter"],["Which planet has big famous rings?","saturn"],["What star lights up our day?","sun"],["What goes around the Earth and shines at night?","moon"],["What is the largest animal in the world?","blue whale|whale"],["What is the tallest animal?","giraffe"],["What animal is the king of the jungle?","lion"],["What is a baby dog called?","puppy"],["What is a baby cat called?","kitten"],["What animal has a trunk?","elephant"],["What animal says ribbit?","frog"],["How many legs does an insect have?","6"],["How many arms does an octopus have?","8"],["What black and white bear eats bamboo?","panda"],["How many letters are in the English alphabet?","26"],["How many colours are in a rainbow?","7"],["What colour do you get when you mix blue and yellow?","green"],["What colour do you get when you mix red and yellow?","orange"],["What colour do you get when you mix red and white?","pink"],["How many sides does a square have?","4"],["How many sides does a hexagon have?","6"],["How many hours are in a day?","24"],["How many minutes are in an hour?","60"],["How many seconds are in a minute?","60"],["How many days are in a leap year?","366"],["What season comes after winter?","spring"],["What day comes after Friday?","saturday"],["What month comes after June?","july"],["What do plants need from the sky to grow, besides rain?","sunlight|sun|light"],["What gas do people need to breathe?","oxygen"],["What part of your body pumps blood?","heart"],["What do you use to smell?","nose"],["What is the capital of France?","paris"],["What is the capital of Japan?","tokyo"],["In which country are the famous pyramids of Giza?","egypt"],["What is the opposite of up?","down"],["What is the opposite of fast?","slow"],["What colour is a banana?","yellow"],["What colour is grass?","green"],["How many wheels does a bicycle have?","2"],["What animal says meow?","cat"],["What animal says quack?","duck"],["How many fingers are on one hand?","5"],["What is the opposite of big?","small|little|tiny"],["What is the opposite of day?","night"],["What is the first month of the year?","january"],["What do you call a baby cow?","calf"]];
+  const MED=[["What is the capital of Italy?","rome"],["What is the capital of Spain?","madrid"],["What is the capital of Germany?","berlin"],["What is the capital of Canada?","ottawa"],["What is the capital of the United States?","washington"],["What is the capital of Russia?","moscow"],["What is the capital of Thailand?","bangkok"],["What is the capital of Egypt?","cairo"],["How many continents are there?","7"],["How many planets are in our solar system?","8"],["What planet is closest to the sun?","mercury"],["What force keeps us on the ground?","gravity"],["What is H2O more commonly called?","water"],["What is the largest organ of the human body?","skin"],["How many teeth does a typical adult have?","32"],["How many degrees are in a right angle?","90"],["How many centimetres are in a metre?","100"],["At what temperature does water boil in Celsius?","100"],["How many sides does an octagon have?","8"],["How many players from one team are on a soccer field?","11"],["How many strings does a violin have?","4"],["Who wrote Romeo and Juliet?","shakespeare"],["Who painted the Mona Lisa?","leonardo|da vinci|vinci"],["What is the tallest mountain in the world?","everest"],["What is the fastest land animal?","cheetah"],["What do you call a baby kangaroo?","joey"],["What is the name of our galaxy?","milky way"],["Which ocean lies between Africa and Australia?","indian"],["What language do people speak in Brazil?","portuguese"],["In which country is the Great Wall?","china"],["What animal is called the ship of the desert?","camel"],["What is the smallest prime number?","2"]],HARD=[["What is the capital of Australia?","canberra"],["What is the capital of Brazil?","brasilia|brazilia"],["What is the capital of Turkey?","ankara"],["What is the capital of Kenya?","nairobi"],["What is the capital of South Korea?","seoul"],["What is the capital of Switzerland?","bern|berne"],["What is the capital of Portugal?","lisbon"],["How many bones does an adult human have?","206"],["How many hearts does an octopus have?","3"],["How many keys are on a standard piano?","88"],["What is the boiling point of water in Fahrenheit?","212"],["What is the square root of 81?","9"],["What is the hottest planet in our solar system?","venus"],["Which planet is farthest from the sun?","neptune"],["What is the largest moon of Saturn?","titan"],["What is the most common gas in Earth’s air?","nitrogen"],["What is the powerhouse of the cell?","mitochondria|mitochondrion"],["What is the process plants use to make food from sunlight?","photosynthesis"],["What is the name of the long-ago supercontinent?","pangaea|pangea"],["What is the study of plants called?","botany"],["What do you call an animal that eats only plants?","herbivore"],["What is a shape with ten sides called?","decagon"],["What is the largest bone in the human body?","femur|thigh"],["Who developed the theory of relativity?","einstein"],["Who was the first person to walk on the moon?","armstrong"],["Who invented the telephone?","bell"],["Who painted The Starry Night?","van gogh|gogh"],["What is the smallest country in the world?","vatican"],["What is the longest river in South America?","amazon"],["What is the currency of Japan?","yen"],["What is the force that slows sliding objects called?","friction"]],FACTS=[EASY,MED,HARD];
+  let facts=[[],[],[]];
+  const SYM=["+","−","×","÷"],WRD=[" plus "," minus "," times "," divided by "];
+  function mathQ(d){
+    let a,b,op,r;
+    if(d===0){op=rnd(0,2);if(op===0){a=rnd(1,10);b=rnd(1,10);r=a+b}else if(op===1){a=rnd(5,20);b=rnd(1,Math.min(10,a));r=a-b}else{a=rnd(2,5);b=rnd(2,9);r=a*b}}
+    else if(d===1){op=rnd(0,3);if(op===0){a=rnd(11,60);b=rnd(11,39);r=a+b}else if(op===1){a=rnd(30,99);b=rnd(11,a-5);r=a-b}else if(op===2){a=rnd(5,12);b=rnd(5,12);r=a*b}else{b=rnd(2,9);r=rnd(2,12);a=b*r}}
+    else{const t=rnd(0,5);
+      if(t===5){const x=rnd(2,9),y=rnd(2,9),z=rnd(2,9);return{show:"("+x+" + "+y+") × "+z+" =",say:"What is "+x+" plus "+y+", all multiplied by "+z+"?",ans:[String((x+y)*z)]}}
+      if(t===0){op=0;a=rnd(120,600);b=rnd(110,Math.min(399,999-a));r=a+b}
+      else if(t===1){op=1;a=rnd(300,999);b=rnd(110,a-50);r=a-b}
+      else if(t===2){op=2;a=rnd(12,49);b=rnd(3,9);r=a*b}
+      else if(t===3){op=2;a=rnd(11,19);b=rnd(11,19);r=a*b}
+      else{op=3;b=rnd(6,12);r=rnd(8,15);a=b*r}}
+    return{show:a+" "+SYM[op]+" "+b+" =",say:"What is "+a+WRD[op]+b+"?",ans:[String(r)]};
+  }
+  function question(d){
+    if(Math.random()<.5){if(!facts[d].length)facts[d]=[...FACTS[d]].sort(()=>Math.random()-.5);const [t,a]=facts[d].pop();return{show:t,say:t,ans:a.split("|")}}
+    return mathQ(d);
   }
   const ONES="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
   const TENS="twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
   const digits=t=>t.toLowerCase().replace(/-/g," ")
-    .replace(/\ba hundred\b|\bone hundred\b/g,"100")
+    .replace(/\b(?:(one|two|three|four|five|six|seven|eight|nine|a)\s+)?hundred(?:\s+and)?(?:\s+(?:(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:\s+(one|two|three|four|five|six|seven|eight|nine))?|(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)))?\b/g,(m,h,t,o,u)=>String((!h||h==="a"?1:ONES.indexOf(h))*100+(t?(TENS.indexOf(t)+2)*10+(o?ONES.indexOf(o):0):u?ONES.indexOf(u):0)))
     .replace(new RegExp("\\b("+TENS.join("|")+")(?: ("+ONES.slice(1,10).join("|")+"))?\\b","g"),(m,t,o)=>(TENS.indexOf(t)+2)*10+(o?ONES.indexOf(o):0))
     .replace(/\b[a-z]+\b/g,w=>ONES.includes(w)?ONES.indexOf(w):({won:1,to:2,too:2,for:4,ate:8}[w]??w));
   /* the last number said wins, so "um, 12... no, 13" counts as 13 */
@@ -1295,11 +1319,57 @@ $("#spgo").onclick=spStart;
   const ring=(f,t)=>{mode=t===""||t==="Time!"?"idle":"timer";setRing(t==="Time!"?"":t,t===""?null:f);$("#ring").classList.toggle("warn",t>0&&t<=5)};
   const ready=$("#lready"),waitReady=()=>new Promise(r=>{ready.hidden=false;ready.onclick=()=>{ready.hidden=true;r()}});
   function stop(){run++;ring(1,"");mark.after(rw);try{rec&&rec.abort();speechSynthesis.cancel();VOICE.pause()}catch(e){}}
+  const LVN=["Easy","Medium","Hard"],LVRE=[/\b(easy|easier|eazy|ease|simple)\b/g,/\b(medium|median|media|middle|mid|normal|average)\b/g,/\b(hard|harder|hardest|heart|difficult|tough)\b/g];
+  const vp=$("#lvote"),vpb=[...vp.children],ldiff=$("#ldiff");
+  function parseLevel(h){
+    for(const t of h){const x=t.toLowerCase();let best=-1,at=-1;
+      LVRE.forEach((re,i)=>{re.lastIndex=0;let m;while((m=re.exec(x)))if(m.index>=at){at=m.index;best=i}});
+      if(best>=0)return best}
+    return -1;
+  }
+  async function vote(names,live){
+    const votes=[];let tapped=-1;
+    vpb.forEach((b,i)=>{b.className="";b.lastChild.textContent="";b.onclick=()=>{tapped=i;try{rec&&rec.abort()}catch(e){}}});
+    q.hidden=true;ldiff.hidden=true;vp.hidden=false;who_.textContent="";
+    await tell("Okay, let’s vote on a difficulty.");if(!live())return -1;
+    for(let k=0;k<names.length;k++){
+      who_.textContent=names[k];tapped=-1;let v=-1;
+      await tell(names[k]+", you’re up. What will you vote for? Easy, medium, or hard?");if(!live())return -1;
+      msg.textContent="Listening… or tap a panel";
+      for(let t=0;t<2&&v<0;t++){
+        const end=Date.now()+8000;
+        while(v<0&&live()&&Date.now()<end){
+          if(tapped>=0){v=tapped;break}
+          const h=await listen(end-Date.now());if(!live())return -1;
+          if(tapped>=0){v=tapped;break}
+          if(h)v=parseLevel(h);
+          if(v<0)await sleep(150);
+        }
+        if(!live())return -1;
+        if(v<0&&t===0){await tell("Sorry, I didn’t catch that. Easy, medium, or hard?");if(!live())return -1;msg.textContent="Listening… or tap a panel"}
+      }
+      if(v<0){v=1;await tell("No answer, so I’ll put you down for medium.");if(!live())return -1}
+      votes.push(v);chime();
+      vpb.forEach((b,i)=>b.lastChild.textContent="|".repeat(votes.filter(x=>x===i).length));
+      vpb[v].classList.add("pop");setTimeout(()=>vpb[v].classList.remove("pop"),600);
+      await tell("Got it, "+LVN[v].toLowerCase()+".");if(!live())return -1;
+    }
+    const cnt=[0,1,2].map(i=>votes.filter(x=>x===i).length),top=Math.max(...cnt),tied=[0,1,2].filter(i=>cnt[i]===top);
+    who_.textContent="";let pick;
+    if(names.length===1){pick=tied[0];vpb[pick].classList.add("on");await tell(LVN[pick]+" it is.")}
+    else if(tied.length===1){pick=tied[0];vpb[pick].classList.add("on");await tell(LVN[pick]+" wins with "+top+(top===1?" vote.":" votes."))}
+    else{pick=tied.includes(1)?1:tied[rnd(0,tied.length-1)];vpb[pick].classList.add("on");await tell("Okay, it’s a tie. We’ll just pick "+LVN[pick].toLowerCase()+".")}
+    if(!live())return -1;
+    await sleep(900);if(!live())return -1;
+    vp.hidden=true;q.hidden=false;ldiff.textContent="Difficulty: "+LVN[pick];ldiff.hidden=false;
+    return pick;
+  }
   async function start(){
     stop();const id=run,live=()=>id===run,n=C.n;
     actx=ctx();actx.resume();sfxLoad();$("#lring").append(rw);$("#ring").removeAttribute("hidden");go("lesson");
     if(!an)try{const st=await navigator.mediaDevices.getUserMedia({audio:true});an=actx.createAnalyser();an.fftSize=2048;buf=new Uint8Array(2048);actx.createMediaStreamSource(st).connect(an)}catch(e){}
     if(!live())return;
+    vp.hidden=true;ldiff.hidden=true;q.hidden=false;
     q.textContent=score.textContent=who_.textContent="";quit.textContent="Quit";ready.hidden=true;ring(1,"");
     if(!SR){msg.textContent="This browser can’t do speech recognition. Try Chrome or Safari.";return}
     const names=[],chalk=[],marks=[];
@@ -1316,11 +1386,12 @@ $("#spgo").onclick=spStart;
       who_.textContent="";msg.textContent="";await made.write();if(!live())return;
       await zero.write();if(!live())return;
     }
+    const diff=await vote(names,live);if(!live()||diff<0)return;
     const pts=Array(n).fill(0);
     const board=now=>{score.innerHTML="";names.forEach((p,i)=>{const d=document.createElement("div");d.className="lrow"+(i===now?" now":"");d.innerHTML="<div><i></i></div>";d.prepend(chalk[i],marks[i].box);d.children[1].firstChild.style.setProperty("--p",pts[i]/C.rounds);score.append(d)})};
     board();
     for(let k=0;k<n*C.rounds;k++){
-      const who=k%n,x=question(Math.floor(k/n));
+      const who=k%n,x=question(diff);
       who_.textContent=names[who];board(who);q.textContent="?";q.className="";ring(1,"");
       tell(names[who]+", you’re up. Tap ready.");await waitReady();if(!live())return;
       q.textContent=x.show;q.className=x.show.length>10?"long":"";
