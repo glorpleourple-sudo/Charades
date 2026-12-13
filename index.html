@@ -199,23 +199,28 @@ input{background:linear-gradient(var(--bg),var(--bg)) center/calc(100% - 4px) ca
 .chalkname em{position:absolute;left:0;top:0;width:9px;height:26px;border-radius:3px;background:linear-gradient(90deg,#fff,#cfcfc6);transform-origin:50% 100%;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2;box-shadow:1px 2px 4px rgba(0,0,0,.5)}
 .chalkname u{position:absolute;left:0;top:0;width:22px;height:14px;border-radius:3px;background:linear-gradient(#c99a5b 55%,#55504a 55%);box-shadow:1px 2px 4px rgba(0,0,0,.5);opacity:0;pointer-events:none;z-index:3}
 #lscore .lrow>div{flex:1}
-#hub #g-odd{background:linear-gradient(145deg,#ffb347,#ff4f6d);color:#fff;border-radius:32px;font-weight:900;font-size:clamp(1.9rem,8vw,2.4rem);line-height:1.1;box-shadow:0 12px 0 rgba(0,0,0,.25)}
-#g-odd::before{display:none}
-#odd,#lesson.odd{color:#fff;gap:16px;font-family:"Odugi Sans",ui-rounded,system-ui,sans-serif;font-weight:800}
-#odd::before,#lesson.odd::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 8%,#ffd23a,transparent 45%),radial-gradient(circle at 90% 95%,#b81f5e,transparent 55%),linear-gradient(145deg,#ff9a3d,#ff4f6d)}
-#odd h1{font-weight:900;font-size:clamp(2.4rem,11vw,3.6rem);margin:0}#odd h2{font-weight:800}
-#odd p{margin:0;max-width:30ch}
-#odd #ogo,#odd #oback,#lesson.odd #lready,#lesson.odd #lquit{background:#fff;color:#c2305a;border-radius:24px;font-family:inherit;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.22)}
-#odd #oback,#lesson.odd #lquit{background:rgba(255,255,255,.25);color:#fff}
-#odd #ogo::before,#odd #oback::before,#lesson.odd #lready::before,#lesson.odd #lquit::before{display:none}
-#lesson.odd #lmsg{color:#fff;opacity:1;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.18)}
-#lesson.odd #lwho{color:#fff3b0;font-weight:900}
-#lesson.odd #lq{font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.18)}
-#lesson.odd #lvote>button{border:0;border-radius:22px;background:rgba(255,255,255,.2);color:#fff;font-family:inherit;font-weight:900;filter:none;box-shadow:0 6px 0 rgba(0,0,0,.2)}
-#lesson.odd #lvote>button.on{background:#fff;color:#c2305a;border:0}
-#lesson.odd #lvote i{font-style:normal;font-weight:900}
-.plainname{display:inline-block;font-size:1.35rem;font-weight:900;line-height:28px;min-width:3.2em;text-align:left;white-space:nowrap}
-.plainname.pop{animation:lpop .5s ease}
+#hub #g-gossip{background:linear-gradient(145deg,#7c3dff,#2ee6d6);color:#fff;border-radius:32px;font-weight:900;font-size:clamp(1.9rem,8vw,2.4rem);line-height:1.1;box-shadow:0 12px 0 rgba(0,0,0,.25)}
+#g-gossip::before{display:none}
+#gossip,#gplay{color:#fff;gap:14px;font-family:"Odugi Sans",ui-rounded,system-ui,sans-serif;font-weight:800}
+#gossip::before,#gplay::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 8%,#2ee6d6,transparent 45%),radial-gradient(circle at 90% 95%,#ff4fa3,transparent 55%),linear-gradient(145deg,#6a3dff,#3a1c8f)}
+#gossip h1{font-weight:900;font-size:clamp(2.4rem,11vw,3.6rem);margin:0}#gossip h2{font-weight:800}
+#gossip p,#gmsg,#gscore{margin:0;max-width:32ch}
+#gossip #gsgo,#gossip #gsback,#gplay #gquit{background:#fff;color:#4a25b8;border-radius:24px;font-family:inherit;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+#gossip #gsback,#gplay #gquit{background:rgba(255,255,255,.22);color:#fff}
+#gossip #gsgo::before,#gossip #gsback::before,#gplay #gquit::before{display:none}
+#gplay #gmsg{color:#fff;opacity:1;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+#gwho{font-size:1.8rem;font-weight:900;color:#fff3b0}
+#gsecret{width:min(92vw,480px);box-sizing:border-box;background:#fff;color:#2b1670;border-radius:22px;padding:18px 20px;font-size:1.3rem;font-weight:900;animation:gfade .6s ease both}
+#gtype{display:flex;flex-direction:column;gap:12px;align-items:center;width:min(92vw,480px)}
+#gtype input{width:100%;box-sizing:border-box;border:0;border-radius:18px;padding:16px;font:inherit;font-size:1.2rem;font-weight:800;color:#2b1670;background:#fff}
+#gchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.gc{background:rgba(255,255,255,.22);border-radius:999px;padding:6px 14px;font-size:1.05rem}
+.gc.ok::after{content:" ✓"}.gc.win{background:#ffd23a;color:#4a25b8}
+#gctl{display:flex;gap:12px;justify-content:center;min-height:60px}
+#gplay #gready,#gplay #gdone{background:#fff;color:#4a25b8;border-radius:24px;font-family:inherit;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+#gplay #gready::before,#gplay #gdone::before{display:none}
+@keyframes gfade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#gring{display:flex;justify-content:center;--ink:#fff;--g2:#aaa}
 
 #ldiff{font-size:1.15rem;color:#ffe680;opacity:.85}
 #lvote{pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(94vw,520px)}
@@ -334,7 +339,7 @@ div.gcard.g-more{cursor:default;background:linear-gradient(145deg,#8b3dff,#e035c
   </g>
 </g>
 </svg></button>
-    <button class="gcard" id="g-odd" aria-label="Odd One Out"><svg viewBox="0 0 120 120" width="55%" aria-hidden="true"><circle cx="30" cy="35" r="18" fill="#fff"/><circle cx="90" cy="35" r="18" fill="#fff"/><circle cx="30" cy="85" r="18" fill="#fff"/><rect x="72" y="67" width="36" height="36" rx="6" fill="#ffd23a"/></svg>Odd One Out</button>
+    <button class="gcard" id="g-gossip" aria-label="Gossip"><svg viewBox="0 0 120 100" width="58%" aria-hidden="true"><path d="M14 10h70a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10H48L28 76V60H14A10 10 0 0 1 4 50V20A10 10 0 0 1 14 10z" fill="#fff"/><path d="M52 40h54a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H100v14L82 86H52A10 10 0 0 1 42 76V50a10 10 0 0 1 10-10z" fill="#ffd23a" opacity=".95"/></svg>Gossip</button>
     <div class="gcard g-more"><b>More coming soon</b></div>
   </div>
 </section>
@@ -391,12 +396,20 @@ div.gcard.g-more{cursor:default;background:linear-gradient(145deg,#8b3dff,#e035c
   <p style="font-size:.85rem;opacity:.6">Version: with difficulty vote</p>
 </section>
 
-<section class="screen" id="odd">
-  <h1>Odd One Out</h1>
-  <p>The host reads four words. Say the one that doesn’t belong.</p>
-  <h2>How many players?</h2><div class="seg" id="opick"></div>
-  <h2>How many rounds?</h2><div class="seg" id="orounds"></div>
-  <button id="ogo">Start</button><button class="ghost" id="oback">Games</button>
+<section class="screen" id="gossip">
+  <h1>Gossip</h1>
+  <p>Everyone types a secret. The host reads one out, and you vote on who wrote it.</p>
+  <h2>How many players?</h2><div class="seg" id="gpick"></div>
+  <button id="gsgo">Start</button><button class="ghost" id="gsback">Games</button>
+</section>
+
+<section class="screen" id="gplay">
+  <div id="gscore"></div><div id="gwho"></div>
+  <div id="gsecret" hidden></div>
+  <div id="gtype" hidden><input id="gtext" type="text" maxlength="80" placeholder="Type your secret" autocomplete="off" spellcheck="false"><button id="gdone" type="button">Done</button></div>
+  <div id="gchips"></div>
+  <div id="gring"></div><p id="gmsg" aria-live="polite"></p>
+  <div id="gctl"><button id="gready" hidden>Ready</button><button class="ghost" id="gquit">Quit</button></div>
 </section>
 
 <section class="screen" id="lesson">
@@ -874,7 +887,7 @@ function speak(t){
     return new Promise(async r=>{
       let d=0;const f=()=>{if(!d){d=1;r()}};
       try{
-        VOICE.src=await elAudio(t);VOICE.onended=f;VOICE.onerror=f;setTimeout(f,12000);await VOICE.play();
+        VOICE.src=await elAudio(t);VOICE.defaultPlaybackRate=.9;VOICE.playbackRate=.9;VOICE.onended=f;VOICE.onerror=f;setTimeout(f,16000);await VOICE.play();
       }catch(e){if(e.name==="AbortError")return f();EL.off=true;$("#stat").textContent="ElevenLabs didn’t respond, so I’m using the device voice.";deviceSpeak(t).then(f)}
     });
   }
@@ -885,10 +898,10 @@ function deviceSpeak(t){
   return new Promise(r=>{
     if(!window.speechSynthesis)return setTimeout(r,Math.min(3500,700+t.length*45));
     let d=0;const f=()=>{if(!d){d=1;r()}};
-    const u=new SpeechSynthesisUtterance(t);u.rate=1.02;const end=()=>{if(DV&&DV.u===u)DV=null;f()};u.onend=end;u.onerror=end;
+    const u=new SpeechSynthesisUtterance(t);u.rate=.85;const end=()=>{if(DV&&DV.u===u)DV=null;f()};u.onend=end;u.onerror=end;
     DV={u,t,i:0,at:performance.now()+200};u.onstart=()=>{if(DV&&DV.u===u)DV.at=performance.now()};
     u.onboundary=e=>{if(DV&&DV.u===u){DV.i=e.charIndex;DV.at=performance.now()}};
-    setTimeout(f,Math.min(20000,3000+t.length*130));speechSynthesis.cancel();setTimeout(()=>{if(!d)speechSynthesis.speak(u)},150);
+    setTimeout(f,Math.min(24000,4000+t.length*160));speechSynthesis.cancel();setTimeout(()=>{if(!d)speechSynthesis.speak(u)},150);
   });
 }
 function listen(ms=SILENCE){
@@ -1259,7 +1272,7 @@ $("#spgo").onclick=spStart;
 });
 /* ---------- class: the teacher asks ---------- */
 (function(){
-  const C={n:2,rounds:3},O={n:2,rounds:3};let run=0;
+  const C={n:2,rounds:3};let run=0;
   /* chalk handwriting: each letter is strokes of x,y points on a 4 by 6 grid */
   const PEN={A:"062046,1333",B:"00063645340333423100 00",C:"4130100105163645",D:"00062645412000",E:"40000646,0333",F:"400006,0333",G:"41301001051636454323",H:"0006,4046,0343",I:"1030,2026,1636",J:"4045361605",K:"0006,400346",L:"000646",M:"0600234046",N:"06004640",O:"100105163645413010",P:"06003041423303",Q:"100105163645413010,2446",R:"06003041423303,2346",S:"413010010213334445361605",T:"0040,2026",U:"000516364540",V:"002640",W:"0016233640",X:"0046,4006",Y:"002340,2326",Z:"00400646",0:"100105163645413010",1:"112026,1636",2:"01103041420646",3:"0110304142331333444536 1605",4:"36300444",5:"400003334445361605",6:"3010010516364544331304",7:"004016",8:"13020110304142331304051636454433",9:"4233130201103041453616"};
   const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1302,10 +1315,6 @@ $("#spgo").onclick=spStart;
       box.setAttribute("aria-label",text);plan(text);await write();
     };
     return{box,write,change};
-  }
-  function plainName(name){
-    const box=document.createElement("span");box.className="plainname";box.textContent=name.slice(0,12);
-    return{box,write:async()=>{},change:async t=>{box.textContent=t;box.classList.remove("pop");void box.offsetWidth;box.classList.add("pop");await sleep(450)}};
   }
   const q=$("#lq"),msg=$("#lmsg"),score=$("#lscore"),who_=$("#lwho"),quit=$("#lquit");
   function pickers(el,vals,key,S=C){
@@ -1397,10 +1406,9 @@ $("#spgo").onclick=spStart;
     vp.hidden=true;q.hidden=false;ldiff.textContent="Difficulty: "+LVN[pick];ldiff.hidden=false;
     return pick;
   }
-  async function start(mode){
-    const odd=mode==="odd",cf=odd?O:C;
-    stop();const id=run,live=()=>id===run,n=cf.n;
-    actx=ctx();actx.resume();sfxLoad();$("#lesson").classList.toggle("odd",odd);$("#lring").append(rw);$("#ring").removeAttribute("hidden");go("lesson");
+  async function start(){
+    stop();const id=run,live=()=>id===run,n=C.n;
+    actx=ctx();actx.resume();sfxLoad();$("#lring").append(rw);$("#ring").removeAttribute("hidden");go("lesson");
     if(!an)try{const st=await navigator.mediaDevices.getUserMedia({audio:true});an=actx.createAnalyser();an.fftSize=2048;buf=new Uint8Array(2048);actx.createMediaStreamSource(st).connect(an)}catch(e){}
     if(!live())return;
     vp.hidden=true;ldiff.hidden=true;q.hidden=false;
@@ -1414,28 +1422,28 @@ $("#spgo").onclick=spStart;
       for(let t=0;t<2&&!name&&live();t++){const h=await listen(SILENCE);name=h?clean(h[0]):""}
       if(!live())return;
       names.push(name||"Player "+(i+1));
-      const made=(odd?plainName:chalkName)(names[i]);chalk.push(made.box);
-      const row=document.createElement("div");row.className="lrow now";const zero=(odd?plainName:chalkName)("0",30);marks.push(zero);
+      const made=chalkName(names[i]);chalk.push(made.box);
+      const row=document.createElement("div");row.className="lrow now";const zero=chalkName("0",30);marks.push(zero);
       row.append(made.box,zero.box);score.append(row);
       who_.textContent="";msg.textContent="";await made.write();if(!live())return;
       await zero.write();if(!live())return;
     }
     const diff=await vote(names,live);if(!live()||diff<0)return;
     const pts=Array(n).fill(0);
-    const board=now=>{score.innerHTML="";names.forEach((p,i)=>{const d=document.createElement("div");d.className="lrow"+(i===now?" now":"");d.innerHTML="<div><i></i></div>";d.prepend(chalk[i],marks[i].box);{const t=d.children[1].firstChild;if(t&&t.style)t.style.setProperty("--p",pts[i]/cf.rounds)}score.append(d)})};
+    const board=now=>{score.innerHTML="";names.forEach((p,i)=>{const d=document.createElement("div");d.className="lrow"+(i===now?" now":"");d.innerHTML="<div><i></i></div>";d.prepend(chalk[i],marks[i].box);{const t=d.children[1].firstChild;if(t&&t.style)t.style.setProperty("--p",pts[i]/C.rounds)}score.append(d)})};
     board();
-    for(let k=0;k<n*cf.rounds;k++){
-      const who=k%n,x=odd?oddQ(diff):question(diff);
+    for(let k=0;k<n*C.rounds;k++){
+      const who=k%n,x=question(diff);
       who_.textContent=names[who];board(who);q.textContent="?";q.className="";ring(1,"");
       const intro=tell(names[who]+", you’re up. Tap ready.");await waitReady();if(!live())return;await intro;if(!live())return;
       q.textContent=x.show;q.className=x.show.length>10?"long":"";
       await tell(x.say);if(!live())return;
       msg.textContent="Listening";
-      const end=Date.now()+9000;let ok=false,said=false;
+      const end=Date.now()+9000;let ok=false;
       const tick=setInterval(()=>{const l=Math.max(0,end-Date.now());if(live())ring(l/9000,Math.ceil(l/1000));else clearInterval(tick)},100);
-      while(!ok&&!said&&live()&&Date.now()<end){
+      while(!ok&&live()&&Date.now()<end){
         const h=await listen(end-Date.now());
-        if(h&&live()){if(odd){const a=oddSaid(h,x.opts);if(a){said=true;ok=a===x.odd.toLowerCase()}}else ok=right(h,x.ans)}
+        if(h&&live())ok=right(h,x.ans);
         if(!ok)await sleep(150);
       }
       if(!live())return;
@@ -1444,31 +1452,100 @@ $("#spgo").onclick=spStart;
       board(who);
       if(ok){await marks[who].change(String(pts[who]));if(!live())return}
       if(/=$/.test(x.show))q.textContent=x.show+" "+x.ans[0];
-      await tell(ok?"Correct!":(odd?"The odd one out was ":"The answer was ")+x.ans[0]+".");
+      await tell(ok?"Correct!":"The answer was "+x.ans[0]+".");
       await sleep(600);if(!live())return;
     }
     const top=Math.max(...pts),win=names.filter((p,i)=>pts[i]===top);
-    who_.textContent="";q.textContent=odd?"Game over":"Class dismissed";q.className="long";chime();quit.textContent="Done";
-    tell(n===1?"You got "+top+" out of "+cf.rounds+".":win.join(" and ")+(win.length>1?" tie":" wins")+" with "+top+".");
+    who_.textContent="";q.textContent="Class dismissed";q.className="long";chime();quit.textContent="Done";
+    tell(n===1?"You got "+top+" out of "+C.rounds+".":win.join(" and ")+(win.length>1?" tie":" wins")+" with "+top+".");
   }
-  const OD={0:"dog,cat,horse,apple|apple;red,blue,green,chair|chair;banana,orange,carrot,grape|carrot;car,bus,train,banana|banana;shirt,pants,socks,spoon|spoon;circle,square,triangle,tree|tree;sun,moon,star,fish|fish;milk,juice,water,bread|bread;cow,pig,sheep,shark|shark;pencil,pen,crayon,bed|bed;one,two,three,blue|blue;winter,summer,spring,Monday|Monday;eyes,ears,nose,shoe|shoe;hammer,saw,drill,pillow|pillow;apple,pear,peach,potato|potato",1:"lion,tiger,leopard,wolf|wolf;Paris,London,Rome,Brazil|Brazil;violin,guitar,cello,flute|flute;Mercury,Venus,Mars,Moon|Moon;whale,dolphin,shark,seal|shark;oak,pine,maple,rose|rose;soccer,tennis,chess,basketball|chess;spider,ant,beetle,bee|spider;copper,iron,gold,glass|glass;Monday,Friday,July,Sunday|July;triangle,square,circle,cube|cube;eagle,owl,penguin,sparrow|penguin;Pacific,Atlantic,Nile,Indian|Nile;kilogram,pound,ounce,meter|meter;frog,toad,salamander,lizard|lizard",2:"oxygen,nitrogen,helium,water|water;violin,viola,cello,trumpet|trumpet;Jupiter,Saturn,Neptune,Mars|Mars;triangle,pentagon,hexagon,cylinder|cylinder;Spanish,French,Italian,German|German;Everest,Alps,Andes,Sahara|Sahara;Mozart,Beethoven,Bach,Picasso|Picasso;Shakespeare,Dickens,Austen,Einstein|Einstein;Egypt,Kenya,Nigeria,Brazil|Brazil;Tokyo,Seoul,Beijing,Sydney|Sydney;soprano,alto,tenor,piano|piano;sodium,potassium,calcium,chlorine|chlorine;tomato,cucumber,pumpkin,carrot|carrot;whale,bat,dolphin,penguin|penguin;peanut,almond,cashew,walnut|peanut;Venus,Earth,Moon,Mars|Moon"};let oddPool=[[],[],[]];
-  function oddQ(d){
-    if(!oddPool[d].length)oddPool[d]=OD[d].split(";").sort(()=>Math.random()-.5);
-    const [w,o]=oddPool[d].pop().split("|"),opts=w.split(",").sort(()=>Math.random()-.5);
-    return{show:opts.join(" · "),say:"Which one doesn’t belong: "+opts.slice(0,-1).join(", ")+", or "+opts[opts.length-1]+"?",ans:[o],odd:o,opts};
-  }
-  function oddSaid(h,opts){
-    for(const t of h){const x=t.toLowerCase(),m=opts.filter(o=>new RegExp("\\b"+o.toLowerCase()+"\\b").test(x));if(m.length===1)return m[0].toLowerCase()}
-    return null;
-  }
-  pickers($("#opick"),[1,2,3,4,5,6],"n",O);pickers($("#orounds"),[1,3,5],"rounds",O);
-  $("#ogo").onclick=()=>start("odd");
-  $("#oback").onclick=()=>go("hub","prev");
-  $("#g-odd").onclick=()=>go("odd","next");
   $("#lgo").onclick=()=>start();
   quit.onclick=()=>{stop();go("hub")};
   $("#lback").onclick=()=>go("hub","prev");
   $("#g-class").onclick=()=>go("class","next");
+})();
+/* ---------- Gossip ---------- */
+(function(){
+  const G={n:3};let run=0;
+  const rw=$("#rw"),mark=document.createComment("ring");rw.before(mark);
+  const msg=$("#gmsg"),who_=$("#gwho"),score=$("#gscore"),quit=$("#gquit"),sec=$("#gsecret"),typ=$("#gtype"),txt=$("#gtext"),chips=$("#gchips"),ready=$("#gready");
+  function pk(el,vals,key){el.innerHTML="";vals.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className=G[key]===v?"sel":"";b.onclick=()=>{G[key]=v;pk(el,vals,key)};el.append(b)})}
+  pk($("#gpick"),[3,4],"n");
+  const tell=t=>{msg.textContent=t;return speak(t)};
+  const ring=(f,t)=>{mode=t===""||t==="Time!"?"idle":"timer";setRing(t==="Time!"?"":t,t===""?null:f);$("#ring").classList.toggle("warn",t>0&&t<=5)};
+  const waitReady=()=>new Promise(r=>{ready.hidden=false;ready.onclick=()=>{ready.hidden=true;r()}});
+  const waitSecret=()=>new Promise(r=>{
+    const go_=()=>{const v=txt.value.trim();if(v.length<3){txt.focus();return}r(v)};
+    $("#gdone").onclick=go_;txt.onkeydown=e=>{if(e.key==="Enter")go_()};
+  });
+  function showChips(names,ok,win){chips.innerHTML="";names.forEach((m,i)=>{const c=document.createElement("span");c.className="gc"+(ok&&ok.has(i)?" ok":"")+(win===i?" win":"");c.textContent=m;chips.append(c)})}
+  function nameIn(h,names){
+    for(const t of h){const x=t.toLowerCase();let best=-1,at=-1;
+      names.forEach((m,i)=>{const re=new RegExp("\\b"+m.toLowerCase().replace(/[^a-z0-9' ]/g,"")+"\\b","g");let r;while((r=re.exec(x)))if(r.index>=at){at=r.index;best=i}});
+      if(best>=0)return best}
+    return -1;
+  }
+  function stop(){run++;ring(1,"");mark.after(rw);try{rec&&rec.abort();speechSynthesis.cancel();VOICE.pause()}catch(e){}}
+  async function start(){
+    stop();const id=run,live=()=>id===run,n=G.n;
+    actx=ctx();actx.resume();sfxLoad();$("#gring").append(rw);$("#ring").removeAttribute("hidden");go("gplay");
+    if(!an)try{const st=await navigator.mediaDevices.getUserMedia({audio:true});an=actx.createAnalyser();an.fftSize=2048;buf=new Uint8Array(2048);actx.createMediaStreamSource(st).connect(an)}catch(e){}
+    if(!live())return;
+    score.textContent=who_.textContent=msg.textContent="";chips.innerHTML="";sec.hidden=typ.hidden=ready.hidden=true;quit.textContent="Quit";ring(1,"");
+    if(!SR){msg.textContent="This browser can’t do speech recognition. Try Chrome or Safari.";return}
+    const names=[];
+    for(let i=0;i<n;i++){
+      who_.textContent="Player "+(i+1);await tell(i?"Who’s next?":"Who’s player 1?");
+      let nm="";for(let t=0;t<2&&!nm&&live();t++){const h=await listen(SILENCE);nm=h?clean(h[0]):""}
+      if(!live())return;nm=nm||"Player "+(i+1);if(names.some(x=>x.toLowerCase()===nm.toLowerCase()))nm+=" "+(i+1);
+      names.push(nm);showChips(names);
+    }
+    const secrets=[];
+    for(let i=0;i<n;i++){
+      who_.textContent=names[i];
+      await tell("Hand the device to "+names[i]+" so nobody can peek. "+names[i]+", tap ready when you’re holding it.");if(!live())return;
+      await waitReady();if(!live())return;
+      txt.value="";typ.hidden=false;txt.focus();msg.textContent=names[i]+", type a secret the others might guess is yours.";
+      secrets[i]=await waitSecret();if(!live())return;
+      typ.hidden=true;txt.value="";txt.blur();
+      await tell(i<n-1?"Got it. Pass the device to the next player.":"Got it. Everyone has a secret!");if(!live())return;
+    }
+    who_.textContent="";
+    const pts=Array(n).fill(0),order=[...Array(n).keys()].sort(()=>Math.random()-.5);
+    await tell("Time to vote. I’ll read a secret, and everyone says who wrote it. Even the writer votes, but their vote won’t count.");if(!live())return;
+    for(const a of order){
+      sec.textContent=secrets[a];sec.hidden=false;const done=new Set(),votes=Array(n).fill(-1);showChips(names,done);
+      await tell("Here’s a secret: "+secrets[a]+". Who wrote it?");if(!live())return;
+      for(let v=0;v<n;v++){
+        who_.textContent=names[v];let pick=-1;
+        await tell(names[v]+", who wrote it? Say a name.");if(!live())return;
+        for(let t=0;t<2&&pick<0;t++){
+          const end=Date.now()+8000;msg.textContent="Listening";
+          const tick=setInterval(()=>{const l=Math.max(0,end-Date.now());if(live())ring(l/8000,Math.ceil(l/1000));else clearInterval(tick)},100);
+          while(pick<0&&live()&&Date.now()<end){const h=await listen(end-Date.now());if(h&&live())pick=nameIn(h,names);if(pick<0)await sleep(150)}
+          clearInterval(tick);ring(1,"");if(!live())return;
+          if(pick<0&&t===0){await tell("Sorry, I didn’t catch that. Say a name.");if(!live())return}
+        }
+        if(pick<0){await tell("No answer, so I’ll skip your vote.");if(!live())return}
+        votes[v]=pick;done.add(v);chime();showChips(names,done);
+      }
+      who_.textContent="";
+      const right=[],wrong=[];
+      votes.forEach((pk_,v)=>{if(v===a||pk_<0)return;(pk_===a?right:wrong).push(v)});
+      right.forEach(v=>pts[v]++);pts[a]+=wrong.length;
+      showChips(names,null,a);score.textContent=names.map((m,i)=>m+" "+pts[i]).join(" · ");
+      await tell("It was "+names[a]+"! "+(right.length?right.map(v=>names[v]).join(" and ")+(right.length>1?" guessed":" guessed")+" right.":"Nobody guessed it!"));if(!live())return;
+      await sleep(900);if(!live())return;
+    }
+    sec.hidden=true;showChips(names);
+    const top=Math.max(...pts),win=names.filter((m,i)=>pts[i]===top);
+    chime();quit.textContent="Done";
+    tell(win.join(" and ")+(win.length>1?" tie":" wins")+" the gossip crown with "+top+(top===1?" point.":" points."));
+  }
+  $("#gsgo").onclick=start;
+  quit.onclick=()=>{stop();go("hub")};
+  $("#gsback").onclick=()=>go("hub","prev");
+  $("#g-gossip").onclick=()=>go("gossip","next");
 })();
 /* ---------- every game needs the mic ---------- */
 (function(){
@@ -1483,7 +1560,7 @@ $("#spgo").onclick=spStart;
     document.body.append(d);d.querySelector("button").focus();
   }
   document.addEventListener("click",async e=>{
-    const b=e.target.closest("#go,#spgo,#lgo,#ogo");
+    const b=e.target.closest("#go,#spgo,#lgo,#gsgo");
     if(!b||pass)return;
     e.stopPropagation();e.preventDefault();
     try{actx=ctx();actx.resume();speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(x){}
