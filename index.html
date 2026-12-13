@@ -188,14 +188,16 @@ input{background:linear-gradient(var(--bg),var(--bg)) center/calc(100% - 4px) ca
 .lrow span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .lrow i{height:8px;width:calc(var(--p)*100%);min-width:6px;background:currentColor;border-radius:9px;filter:url(#lrough);transition:width .6s}
 #lwho{font-size:2rem;color:#ffe680}
-#lring{position:relative;width:min(78vw,320px);aspect-ratio:1;display:grid;place-items:center}
-#lring svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f4f4ee;stroke-width:9;stroke-linecap:round;overflow:visible;filter:url(#lrough)}
-#lring rect{transition:rx .35s}
-#ltrack{opacity:.2}
-#lq{position:relative;font-size:clamp(2rem,10vw,3.4rem);padding:0 28px;line-height:1.15}
+#lring{display:flex;justify-content:center;--ink:#fff;--g2:#aaa}
+#lq{font-size:clamp(2rem,10vw,3.4rem);min-height:1.3em;max-width:90vw;line-height:1.15}
 #lq.long{font-size:1.5rem}
-#ltime{position:absolute;bottom:13%;font-size:1.6rem}
 #lctl{display:flex;gap:12px;justify-content:center;min-height:60px}
+#lscore{align-self:stretch;width:auto;padding-left:6px}
+#lscore .lrow{grid-template-columns:170px 1fr 30px;opacity:1}
+.chalkname{position:relative;height:28px}
+.chalkname canvas{width:170px;height:28px;display:block}
+.chalkname em{position:absolute;left:0;top:0;width:9px;height:26px;border-radius:3px;background:linear-gradient(90deg,#fff,#cfcfc6);transform-origin:50% 100%;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2;box-shadow:1px 2px 4px rgba(0,0,0,.5)}
+.chalkname u{position:absolute;left:0;top:0;width:22px;height:14px;border-radius:3px;background:linear-gradient(#c99a5b 55%,#55504a 55%);box-shadow:1px 2px 4px rgba(0,0,0,.5);opacity:0;pointer-events:none;z-index:3}
 </style>
 </head>
 <style>
@@ -363,14 +365,9 @@ div.gcard.g-more{cursor:default;background:linear-gradient(145deg,#8b3dff,#e035c
 <section class="screen" id="lesson">
   <div id="lscore"></div>
   <div id="lwho"></div>
-  <div id="lring">
-    <svg viewBox="0 0 200 200" aria-hidden="true">
-      <filter id="lrough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
-      <rect id="ltrack" x="10" y="10" width="180" height="180" rx="90"/>
-      <rect id="larc" x="10" y="10" width="180" height="180" rx="90" pathLength="100" stroke-dasharray="100"/>
-    </svg>
-    <div id="lq" aria-live="polite"></div><div id="ltime"></div>
-  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lrough"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></svg>
+  <div id="lq" aria-live="polite"></div>
+  <div id="lring"></div>
   <p id="lmsg" aria-live="polite"></p>
   <div id="lctl"><button id="lready" hidden>Ready</button><button class="ghost" id="lquit">Quit</button></div>
 </section>
@@ -1223,16 +1220,58 @@ $("#spgo").onclick=spStart;
 /* ---------- class: the teacher asks ---------- */
 (function(){
   const C={n:2,rounds:3};let run=0;
+  /* chalk handwriting: each letter is strokes of x,y points on a 4 by 6 grid */
+  const PEN={A:"062046,1333",B:"00063645340333423100 00",C:"4130100105163645",D:"00062645412000",E:"40000646,0333",F:"400006,0333",G:"41301001051636454323",H:"0006,4046,0343",I:"1030,2026,1636",J:"4045361605",K:"0006,400346",L:"000646",M:"0600234046",N:"06004640",O:"100105163645413010",P:"06003041423303",Q:"100105163645413010,2446",R:"06003041423303,2346",S:"413010010213334445361605",T:"0040,2026",U:"000516364540",V:"002640",W:"0016233640",X:"0046,4006",Y:"002340,2326",Z:"00400646",0:"100105163645413010",1:"112026,1636",2:"01103041420646",3:"0110304142331333444536 1605",4:"36300444",5:"400003334445361605",6:"3010010516364544331304",7:"004016",8:"13020110304142331304051636454433",9:"4233130201103041453616"};
+  const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function chalkName(name,W=170){
+    const txt=name.normalize("NFD").toUpperCase().replace(/[^A-Z0-9 ]/g,"").slice(0,10),u=3.2,adv=16,H=28;
+    const box=document.createElement("span"),cv=document.createElement("canvas"),stick=document.createElement("em"),d=devicePixelRatio||1;
+    box.className="chalkname";box.setAttribute("aria-label",name);box.setAttribute("role","img");
+    const rub=document.createElement("u");cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";box.style.width=W+"px";box.append(cv,stick,rub);
+    const c=cv.getContext("2d");c.scale(d,d);c.fillStyle="#f4f4ee";
+    let segs=[];
+    const plan=txt=>{segs=[];[...txt].forEach((ch,i)=>(PEN[ch]||"").split(",").forEach(st=>{
+      const p=(st.replace(/ /g,"").match(/../g)||[]).map(q=>[3+i*adv+q[0]*u,4+q[1]*u]);
+      for(let k=1;k<p.length;k++)segs.push([p[k-1],p[k]]);
+    }))};
+    plan(txt);
+    const dot=(x,y)=>{for(let j=0;j<5;j++){c.globalAlpha=.4+Math.random()*.6;c.fillRect(x+Math.random()*2.6-1.3,y+Math.random()*2.6-1.3,1.2,1.2)}};
+    const write=async()=>{
+      stick.style.opacity=1;
+      for(const[a,b]of segs){
+        const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])));
+        for(let i=0;i<=n;i++){
+          const x=a[0]+(b[0]-a[0])*i/n,y=a[1]+(b[1]-a[1])*i/n;dot(x,y);
+          stick.style.transform="translate("+x+"px,"+(y-26)+"px) rotate("+(32+Math.sin(x/3)*8)+"deg)";
+          if(!still&&i%3===2)await sleep(16);
+        }
+      }
+      stick.style.opacity=0;
+    };
+    /* rub out what is there, then chalk the new number */
+    const change=async text=>{
+      rub.style.opacity=1;
+      for(let i=0;i<=30;i++){
+        const x=(still?i/30:(i/30))*24,y=14+Math.sin(i*1.25)*9;
+        c.save();c.globalCompositeOperation="destination-out";c.globalAlpha=1;c.beginPath();c.arc(x,y,11,0,7);c.fill();c.restore();
+        rub.style.transform="translate("+(x-11)+"px,"+(y-7)+"px) rotate(-12deg)";
+        if(!still)await sleep(22);
+      }
+      c.clearRect(0,0,W,H);rub.style.opacity=0;
+      box.setAttribute("aria-label",text);plan(text);await write();
+    };
+    return{box,write,change};
+  }
   const q=$("#lq"),msg=$("#lmsg"),score=$("#lscore"),who_=$("#lwho"),quit=$("#lquit");
   function pickers(el,vals,key){
     el.innerHTML="";vals.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className=C[key]===v?"sel":"";b.onclick=()=>{C[key]=v;pickers(el,vals,key)};el.append(b)});
   }
   pickers($("#lpick"),[1,2,3,4,5,6],"n");pickers($("#lrounds"),[1,3,5],"rounds");
   const rnd=(a,z)=>a+Math.floor(Math.random()*(z-a+1));
-  const FACTS=[["What colour is the sky on a clear day?","blue"],["How many legs does a spider have?","8"],["What planet do we live on?","earth"],["How many days are in a week?","7"],["What do bees make?","honey"],["What is frozen water called?","ice"],["How many months are in a year?","12"],["What is the opposite of hot?","cold"],["What animal says moo?","cow"],["How many sides does a triangle have?","3"],["What do caterpillars turn into?","butterfly|butterflies"],["Which is the biggest ocean?","pacific"]];
+  const FACTS=[["What colour is the sky on a clear day?","blue"],["How many legs does a spider have?","8"],["What planet do we live on?","earth"],["How many days are in a week?","7"],["What do bees make?","honey"],["What is frozen water called?","ice"],["How many months are in a year?","12"],["What is the opposite of hot?","cold"],["What animal says moo?","cow"],["How many sides does a triangle have?","3"],["What do caterpillars turn into?","butterfly|butterflies"],["Which is the biggest ocean?","pacific"],["What planet is known as the red planet?","mars"],["What is the biggest planet?","jupiter"],["Which planet has big famous rings?","saturn"],["What star lights up our day?","sun"],["What goes around the Earth and shines at night?","moon"],["What is the largest animal in the world?","blue whale|whale"],["What is the tallest animal?","giraffe"],["What animal is the king of the jungle?","lion"],["What is a baby dog called?","puppy"],["What is a baby cat called?","kitten"],["What animal has a trunk?","elephant"],["What animal says ribbit?","frog"],["How many legs does an insect have?","6"],["How many arms does an octopus have?","8"],["What black and white bear eats bamboo?","panda"],["How many letters are in the English alphabet?","26"],["How many colours are in a rainbow?","7"],["What colour do you get when you mix blue and yellow?","green"],["What colour do you get when you mix red and yellow?","orange"],["What colour do you get when you mix red and white?","pink"],["How many sides does a square have?","4"],["How many sides does a hexagon have?","6"],["How many hours are in a day?","24"],["How many minutes are in an hour?","60"],["How many seconds are in a minute?","60"],["How many days are in a leap year?","366"],["What season comes after winter?","spring"],["What day comes after Friday?","saturday"],["What month comes after June?","july"],["What do plants need from the sky to grow, besides rain?","sunlight|sun|light"],["What gas do people need to breathe?","oxygen"],["What part of your body pumps blood?","heart"],["What do you use to smell?","nose"],["What is the capital of France?","paris"],["What is the capital of Japan?","tokyo"],["In which country are the famous pyramids of Giza?","egypt"],["What is the opposite of up?","down"],["What is the opposite of fast?","slow"]];
   let facts=[];
   function question(i){
-    if(i%3===2){if(!facts.length)facts=[...FACTS].sort(()=>Math.random()-.5);const [t,a]=facts.pop();return{show:t,say:t,ans:a.split("|")}}
+    if(Math.random()<.5){if(!facts.length)facts=[...FACTS].sort(()=>Math.random()-.5);const [t,a]=facts.pop();return{show:t,say:t,ans:a.split("|")}}
     const op=rnd(0,2);let a=rnd(2,12),b=rnd(2,op===2?9:12);if(op===1&&b>a)[a,b]=[b,a];
     return{show:a+" "+["+","−","×"][op]+" "+b+" =",say:"What is "+a+[" plus "," minus "," times "][op]+b+"?",ans:[String([a+b,a-b,a*b][op])]};
   }
@@ -1249,27 +1288,34 @@ $("#spgo").onclick=spStart;
       return ans.some(a=>new RegExp("\\b"+a+"\\b").test(h.toLowerCase()));
     });
   }
-  const rects=[$("#ltrack"),$("#larc")],shape=r=>rects.forEach(x=>x.setAttribute("rx",r));
-  const tell=async t=>{msg.textContent=t;shape(22);await speak(t);shape(90)};
-  const ring=(f,t)=>{$("#larc").style.strokeDashoffset=100*(1-f);$("#ltime").textContent=t};
+  const rw=$("#rw"),mark=document.createComment("ring");rw.before(mark);
+  const tell=t=>{msg.textContent=t;return speak(t)};
+  const ring=(f,t)=>{mode=t===""||t==="Time!"?"idle":"timer";setRing(t==="Time!"?"":t,t===""?null:f);$("#ring").classList.toggle("warn",t>0&&t<=5)};
   const ready=$("#lready"),waitReady=()=>new Promise(r=>{ready.hidden=false;ready.onclick=()=>{ready.hidden=true;r()}});
-  function stop(){run++;try{rec&&rec.abort();speechSynthesis.cancel();VOICE.pause()}catch(e){}}
+  function stop(){run++;ring(1,"");mark.after(rw);try{rec&&rec.abort();speechSynthesis.cancel();VOICE.pause()}catch(e){}}
   async function start(){
     stop();const id=run,live=()=>id===run,n=C.n;
-    actx=ctx();actx.resume();sfxLoad();go("lesson");
+    actx=ctx();actx.resume();sfxLoad();$("#lring").append(rw);$("#ring").removeAttribute("hidden");go("lesson");
+    if(!an)try{const st=await navigator.mediaDevices.getUserMedia({audio:true});an=actx.createAnalyser();an.fftSize=2048;buf=new Uint8Array(2048);actx.createMediaStreamSource(st).connect(an)}catch(e){}
+    if(!live())return;
     q.textContent=score.textContent=who_.textContent="";quit.textContent="Quit";ready.hidden=true;ring(1,"");
     if(!SR){msg.textContent="This browser can’t do speech recognition. Try Chrome or Safari.";return}
-    const names=[];
+    const names=[],chalk=[],marks=[];
     for(let i=0;i<n;i++){
       who_.textContent="Player "+(i+1);
       await tell(i?"Who’s next?":"Who’s player 1?");
       let name="";
       for(let t=0;t<2&&!name&&live();t++){const h=await listen(SILENCE);name=h?clean(h[0]):""}
       if(!live())return;
-      names.push(name||"Player "+(i+1));who_.textContent=names[i];
+      names.push(name||"Player "+(i+1));
+      const made=chalkName(names[i]);chalk.push(made.box);
+      const row=document.createElement("div");row.className="lrow now";const zero=chalkName("0",30);marks.push(zero);
+      row.append(made.box,document.createElement("div"),zero.box);score.append(row);
+      who_.textContent="";msg.textContent="";await made.write();if(!live())return;
+      await zero.write();if(!live())return;
     }
     const pts=Array(n).fill(0);
-    const board=now=>{score.innerHTML="";names.forEach((p,i)=>{const d=document.createElement("div");d.className="lrow"+(i===now?" now":"");d.innerHTML="<span></span><div><i></i></div><b></b>";d.children[0].textContent=p;d.children[1].firstChild.style.setProperty("--p",pts[i]/C.rounds);d.children[2].textContent=pts[i];score.append(d)})};
+    const board=now=>{score.innerHTML="";names.forEach((p,i)=>{const d=document.createElement("div");d.className="lrow"+(i===now?" now":"");d.innerHTML="<div><i></i></div>";d.prepend(chalk[i]);d.append(marks[i].box);d.children[1].firstChild.style.setProperty("--p",pts[i]/C.rounds);score.append(d)})};
     board();
     for(let k=0;k<n*C.rounds;k++){
       const who=k%n,x=question(Math.floor(k/n));
@@ -1289,6 +1335,7 @@ $("#spgo").onclick=spStart;
       clearInterval(tick);ring(ok?1:0,ok?"":"Time!");ok?chime():(Date.now()>=end?bell:buzz)();
       if(ok)pts[who]++;
       board(who);
+      if(ok){await marks[who].change(String(pts[who]));if(!live())return}
       if(/=$/.test(x.show))q.textContent=x.show+" "+x.ans[0];
       await tell(ok?"Correct!":"The answer was "+x.ans[0]+".");
       await sleep(600);if(!live())return;
